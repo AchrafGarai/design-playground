@@ -1,31 +1,37 @@
 import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import { useEffect, useMemo } from "react";
-import { DoubleSide } from "three";
+import { WebGPURenderer } from "three/webgpu";
 import { useDemoLifecycle } from "~/lib/useDemoLifecycle";
 import { makeStrip } from "./strip";
+import { makeRibbonMaterial } from "./wave";
 
-// Step 1: a flat, grey strip built from raw numbers. Nothing moves yet.
-const LENGTH = 8;
-const WIDTH = 1;
-const SEGMENTS = 32;
+// Step 2: the strip, bent by a sine wave in a vertex shader, moving with time.
+// Size: deferred by Achraf in step 1, so these are the senior's defaults (long, thin, smooth enough to bend).
+const LENGTH = 10;
+const WIDTH = 0.6;
+const SEGMENTS = 128;
 
 function Ribbon() {
   const life = useDemoLifecycle();
   const geometry = useMemo(() => makeStrip(LENGTH, WIDTH, SEGMENTS), []);
-  // The vertex lists live in GPU memory; free them when the demo unmounts.
-  useEffect(() => life.onCleanup(() => geometry.dispose()), [life, geometry]);
+  const surface = useMemo(() => makeRibbonMaterial("#8a8f98"), []);
+  const lines = useMemo(() => makeRibbonMaterial("#ffffff", true), []);
+  // Geometry and materials (with their compiled shaders) live on the GPU: free them on unmount.
+  useEffect(
+    () =>
+      life.onCleanup(() => {
+        geometry.dispose();
+        surface.dispose();
+        lines.dispose();
+      }),
+    [life, geometry, surface, lines],
+  );
 
   return (
     <>
-      {/* The surface: flat grey, no light involved. DoubleSide = visible from the back too. */}
-      <mesh geometry={geometry}>
-        <meshBasicMaterial color="#8a8f98" side={DoubleSide} />
-      </mesh>
-      {/* The same triangles drawn as lines, so you can see how the strip is built. */}
-      <mesh geometry={geometry}>
-        <meshBasicMaterial color="#ffffff" wireframe />
-      </mesh>
+      <mesh geometry={geometry} material={surface} />
+      <mesh geometry={geometry} material={lines} />
     </>
   );
 }
@@ -33,8 +39,15 @@ function Ribbon() {
 export default function Demo() {
   return (
     <div className="absolute inset-0">
-      {/* frameloop="demand": nothing moves, so only draw when something changes (like dragging the camera). */}
-      <Canvas frameloop="demand" camera={{ position: [0, 0, 7], fov: 45 }}>
+      {/* WebGPURenderer understands TSL shaders. It uses WebGPU where the browser has it, and WebGL 2 otherwise. */}
+      <Canvas
+        camera={{ position: [0, 0, 9], fov: 45 }}
+        gl={async ({ canvas }) => {
+          const renderer = new WebGPURenderer({ canvas: canvas as HTMLCanvasElement, antialias: true });
+          await renderer.init();
+          return renderer;
+        }}
+      >
         <Ribbon />
         <OrbitControls enablePan={false} />
       </Canvas>

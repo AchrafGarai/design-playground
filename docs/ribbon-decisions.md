@@ -12,8 +12,18 @@ Every decision made while building the ribbon, with the alternatives and the rea
 
 ## Step 1: the strip
 
-**Starting values**: length 8, width 1, 32 segments (placeholders until the decision below).
+**Decision (deferred)**: length 10, width 0.6, 128 segments. Achraf deferred this call, so these are the senior's defaults.
 
 **Tech**: React Three Fiber 9.8.2 (three.js as React components), three 0.187.0 (the 3D engine), drei 10.7.9 (ready-made helpers; only `OrbitControls` so far, to drag around the strip). The strip is a hand-built `BufferGeometry`, not a built-in plane, so every number is visible and ours.
 
-**Pending**: length, width and segment count.
+**Why these defaults**: long and thin reads as a thread or silk, not a banner, which suits "calm underwater". 128 segments is enough that a bend never shows facets (folded-card corners), and still trivial work for a GPU: 258 vertices.
+
+**Open**: the step-1 ticket (predict vertex and triangle counts) was skipped. It is folded into the step-2 ticket.
+
+## Step 2: the bend
+
+**Tech**: switched to `WebGPURenderer` so the material can be written in TSL. Shader code reads like JavaScript and keeps the WebGPU door open; it falls back to WebGL 2 automatically.
+
+**Starting values**: height 0.5, frequency 0.8, speed 0.5. A single sine wave along the length, moving up and down only.
+
+**Pending**: the character of the wave (lazy and slow, or tight and quick).

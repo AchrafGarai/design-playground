@@ -25,3 +25,14 @@ Terms from the ribbon demo, in plain words. Added as they come up.
 - **Camera**: the point of view. `fov` (field of view) is how wide its lens is, in degrees.
 - **Render loop**: redrawing the scene every frame. `frameloop="demand"` turns it off, so we only redraw when something changes.
 - **Dispose**: freeing GPU memory by hand. JavaScript's garbage collector can't see GPU memory, so we free geometry ourselves on unmount.
+
+## Step 2: bending with a vertex shader
+
+- **TSL (Three.js Shading Language)**: shader code written as JavaScript function calls (`sin(x).mul(y)`). It doesn't run in JavaScript: three.js translates it into a real GPU program.
+- **Node material**: a three.js material whose behaviour is described with TSL. `positionNode` replaces where each vertex goes; later, `colorNode` will replace its colour.
+- **positionLocal**: inside the vertex shader, "this vertex's original position", straight from the geometry we built. The shader runs once per vertex, so it always means the current one.
+- **Uniform**: one value shared by every vertex (or pixel) in a single draw, set from JavaScript. Like a CSS custom property the shader reads.
+- **time**: a built-in uniform that three.js updates every frame with the seconds since start. Feeding it into the maths is what makes things move.
+- **Sine wave (`sin`)**: a function that swings smoothly between -1 and 1 and repeats. Multiply the input to change how tight the waves are (frequency); multiply the output to change how big they are (height, or amplitude).
+- **WebGPURenderer**: the three.js renderer that understands TSL. It uses WebGPU (the newer browser graphics API) when available, and WebGL 2 (the older one) otherwise.
+- **Render loop (again)**: now that things move, the scene redraws every frame, so the default `frameloop="always"` is back.

@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry } from "three";
+import { BufferAttribute, BufferGeometry } from "three/webgpu";
 
 /**
  * A flat ribbon, built by hand from numbers.
