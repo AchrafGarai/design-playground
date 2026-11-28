@@ -26,4 +26,12 @@ Every decision made while building the ribbon, with the alternatives and the rea
 
 **Starting values**: height 0.5, frequency 0.8, speed 0.5. A single sine wave along the length, moving up and down only.
 
-**Pending**: the character of the wave (lazy and slow, or tight and quick).
+**Decision (deferred)**: the character of the wave was not chosen; the sine was replaced by noise in step 3, so the question moves there.
+
+## Step 3: noise
+
+**Change**: the sine wave became layered noise: one broad layer plus a finer, weaker one for up and down, and a separate noise read for depth. The ribbon now drifts in 3D and never visibly repeats.
+
+**Starting values**: height 0.9, scale 0.25, speed 0.12, detail 0.35. Slow and broad, aimed at "calm underwater".
+
+**Pending**: how organic (where it sits between alive and seasick).

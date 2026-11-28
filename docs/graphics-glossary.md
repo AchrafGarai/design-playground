@@ -36,3 +36,12 @@ Terms from the ribbon demo, in plain words. Added as they come up.
 - **Sine wave (`sin`)**: a function that swings smoothly between -1 and 1 and repeats. Multiply the input to change how tight the waves are (frequency); multiply the output to change how big they are (height, or amplitude).
 - **WebGPURenderer**: the three.js renderer that understands TSL. It uses WebGPU (the newer browser graphics API) when available, and WebGL 2 (the older one) otherwise.
 - **Render loop (again)**: now that things move, the scene redraws every frame, so the default `frameloop="always"` is back.
+
+## Step 3: noise
+
+- **Noise**: a smooth, endless landscape of hills and valleys you can look up at any point. Nearby points give similar values, so it changes gently; the same point always gives the same value, so it is not random.
+- **Randomness**: a fresh, unrelated value every time. Used for motion it jitters; noise is what you want instead.
+- **Sampling**: looking up the noise value at a given point (`mx_noise_float(where)`). Moving that point over time is "walking through the landscape".
+- **Layer (octave)**: one copy of the noise at a given size. Stacking a big, strong layer with smaller, weaker ones gives broad shapes with fine detail, like hills with ripples on them.
+- **Frequency / scale**: how big the hills are. Multiplying the lookup point by more makes smaller, busier hills.
+- **Offset**: adding a fixed amount to the lookup point (like `+ vec3(0, 0, 7)`) reads a different part of the same landscape, so two layers don't move in lockstep.

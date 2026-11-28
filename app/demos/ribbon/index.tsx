@@ -6,7 +6,7 @@ import { useDemoLifecycle } from "~/lib/useDemoLifecycle";
 import { makeStrip } from "./strip";
 import { makeRibbonMaterial } from "./wave";
 
-// Step 2: the strip, bent by a sine wave in a vertex shader, moving with time.
+// Step 3: the strip, bent by layered noise in a vertex shader, drifting with time.
 // Size: deferred by Achraf in step 1, so these are the senior's defaults (long, thin, smooth enough to bend).
 const LENGTH = 10;
 const WIDTH = 0.6;
