@@ -36,3 +36,38 @@ export function makeStrip(length: number, width: number, segments: number): Buff
   geometry.setIndex(indices);
   return geometry;
 }
+
+/**
+ * The same idea as the strip, with rungs across the width too: a grid of `segments` slices along and `rows` slices
+ * across. A strip can only bend along its length; a grid can also billow across its width, like cloth.
+ *
+ *   row 2:   2 ── 5 ── 8        (vertex numbers: each column holds rows + 1 points)
+ *            │ ╲  │ ╲  │
+ *   row 1:   1 ── 4 ── 7
+ *            │ ╲  │ ╲  │
+ *   row 0:   0 ── 3 ── 6
+ */
+export function makeCloth(length: number, width: number, segments: number, rows: number): BufferGeometry {
+  const positions: number[] = [];
+  for (let i = 0; i <= segments; i++) {
+    const x = -length / 2 + (length * i) / segments;
+    for (let j = 0; j <= rows; j++) positions.push(x, -width / 2 + (width * j) / rows, 0);
+  }
+
+  const indices: number[] = [];
+  const column = rows + 1; // points per column
+  for (let i = 0; i < segments; i++) {
+    for (let j = 0; j < rows; j++) {
+      const bottomLeft = i * column + j;
+      const topLeft = bottomLeft + 1;
+      const bottomRight = bottomLeft + column;
+      const topRight = bottomRight + 1;
+      indices.push(bottomLeft, bottomRight, topLeft, topLeft, bottomRight, topRight);
+    }
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setIndex(indices);
+  return geometry;
+}

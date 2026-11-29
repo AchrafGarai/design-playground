@@ -88,10 +88,14 @@ test("at 375px the sidebar is a drawer, with no horizontal scroll", async ({ pag
 
 test("project rows support arrow-key navigation", async ({ page }) => {
   await page.goto("/");
-  const row = page.getByRole("region", { name: "Projects" }).getByRole("link", { name: /Mood → UI/ });
+  const projects = page.getByRole("region", { name: "Projects" });
+  const row = projects.getByRole("link", { name: /Mood → UI/ });
+  const next = projects.getByRole("link", { name: /Ribbon/ });
   await row.focus();
   await page.keyboard.press("ArrowDown");
-  await expect(row).toBeFocused(); // one project: wraps to itself
+  await expect(next).toBeFocused();
+  await page.keyboard.press("ArrowUp");
+  await expect(row).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/p\/mood-ui$/);
 });

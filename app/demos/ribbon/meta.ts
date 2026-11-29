@@ -6,5 +6,5 @@ export const meta = {
   description: "A calm 3D ribbon generated entirely from maths: geometry, noise and shaders, built step by step.",
   tags: ["3d", "shaders", "motion"],
   order: 2,
-  status: "wip",
+  status: "ready",
 } satisfies DemoMeta;
