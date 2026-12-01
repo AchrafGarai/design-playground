@@ -9,8 +9,9 @@
       "!**/node_modules",
       "!**/build",
       "!**/.react-router",
+      "!**/.vitest",
       "!**/test-results",
-      "!**/playwright-report",
+      "!public/r",
       "!pnpm-lock.yaml",
       "!**/*.md"
     ]

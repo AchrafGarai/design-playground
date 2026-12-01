@@ -5,7 +5,7 @@ Each demo lives in its own folder, loads as its own page, and can be shared/reco
 
 ## Stack (don't change without asking)
 pnpm · Node 22+ · TypeScript strict · Vite · React 19 · React Router v7 framework mode, static prerender (`ssr: false`)
-· Tailwind v4 (tokens as CSS custom properties) · Motion (never GSAP) · Biome · Vitest · Playwright
+· Tailwind v4 (tokens as CSS custom properties) · Motion (never GSAP) · Biome · Vitest (unit in Node + browser mode in Chromium)
 · Cloudflare Pages via GitHub Actions + Wrangler. Free/open source tools; no analytics.
 Server-only work (AI calls, secrets) goes in Cloudflare Pages Functions: `functions/` (routes) + `server/` (shared logic,
 also served by the Vite dev middleware). Never import `server/` or the Anthropic SDK from `app/`.
@@ -36,5 +36,5 @@ Shell stays light. Heavy imports only inside demos; demos are lazy chunks. Clean
 
 ## Working rules
 - Don't read `node_modules`, `build`, `.react-router` or `pnpm-lock.yaml`. Don't print full files or diffs.
-- Run `pnpm check` before saying done (`pnpm test:e2e` for shell changes).
+- Run `pnpm check` before saying done (it runs the unit and browser tests; `pnpm test:browser` alone for UI work).
 - Reply in 5 lines max.

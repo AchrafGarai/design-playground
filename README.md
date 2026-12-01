@@ -106,7 +106,7 @@ app/
 functions/api/theme.ts  Cloudflare Pages Function for Mood → UI
 server/                 shared AI logic (prompt, providers, rate limit), also served by the Vite dev middleware
 scripts/                new-demo, demo discovery, postbuild (404 page and shell bundle size)
-tests/  e2e/            Vitest unit tests and Playwright smoke tests
+tests/unit, tests/browser   Vitest: unit tests (Node) and browser tests (real Chromium)
 docs/                   design system reference and design decisions
 ```
 
@@ -117,8 +117,8 @@ The look is copied from my [UX portfolio](https://work.achrafgarai.com). Before 
 ## Quality checks
 
 ```bash
-pnpm check         # types, lint (Biome), unit tests (Vitest), build
-pnpm test:e2e      # Playwright smoke tests
+pnpm check         # types, lint (Biome), unit + browser tests (Vitest), build
+pnpm test:browser  # browser tests (Vitest browser mode, headless Chromium)
 ```
 
 The build prints the shell bundle size, so growth is visible on every change.
