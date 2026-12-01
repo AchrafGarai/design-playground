@@ -75,6 +75,23 @@
   line-height: var(--nc-line-height);
 }
 
+/* Layer 3: the panel fades instead of vanishing. Opacity only; reduced motion keeps a short fade (tokens.css).
+ * Fade-in: @starting-style gives the first frame after the panel appears, so it transitions from 0 to 1.
+ * Fade-out: Radix sets data-state="closed". You only see it once usePresence keeps the panel mounted (steps 2-3);
+ * until then Radix removes the panel the moment it closes. */
+[data-nc][data-nc-part="panel"] {
+  transition: opacity var(--nc-open-fade-duration) var(--nc-fade-easing);
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+[data-nc][data-nc-part="panel"][data-state="closed"] {
+  opacity: 0;
+  pointer-events: none; /* no clicks on a panel that's on its way out */
+}
+
 /* The "Notifications" heading (it's in the demo page, so it's reached through the panel). */
 [data-nc][data-nc-part="panel"] h2 {
   margin: 0;
@@ -230,4 +247,9 @@
 ):focus-visible {
   outline: var(--nc-focus-width) solid var(--nc-accent);
   outline-offset: var(--nc-focus-offset);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-nc][data-nc-part="panel"] {
+    transition: none;
+  }
 }

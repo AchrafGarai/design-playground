@@ -36,9 +36,11 @@ export function NotificationTrigger() {
 
 /** The panel: Popover.Content holding whatever you put inside (heading, list). */
 export function NotificationPanel({ children }: { children: React.ReactNode }) {
+  const center = useCenter();
+  if (!center.mounted) return null;
   return (
-    <Popover.Portal>
-      <Popover.Content data-nc="" data-nc-part="panel">
+    <Popover.Portal forceMount>
+      <Popover.Content forceMount data-nc="" data-nc-part="panel">
         {children}
       </Popover.Content>
     </Popover.Portal>
