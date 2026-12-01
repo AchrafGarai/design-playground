@@ -23,17 +23,35 @@ export type Store = {
   subscribe(listener: () => void): () => void;
 };
 
-/** Placeholder snapshot so the demo runs before the store exists. Delete once getSnapshot is real. */
-const PLACEHOLDER_LIST: readonly Notification[] = [];
-
+const makeId = () => {
+  return crypto.randomUUID();
+};
 export function createStore(initial: NewNotification[] = []): Store {
-  // TODO: hold the list (give each initial item an id) and a set of listeners.
-  // TODO: every change makes a NEW array, then calls every listener.
-  void initial;
+  let items: Notification[] = initial.map((item) => ({
+    id: makeId(),
+    ...item,
+  }));
+
+  const listeners = new Set<() => void>();
+
+  function setList(next: Notification[]) {
+    items = next;
+    for (const listener of listeners) listener();
+  }
+
   return {
-    notify: () => "", // TODO
-    dismiss: () => {}, // TODO
-    getSnapshot: () => PLACEHOLDER_LIST, // TODO
-    subscribe: () => () => {}, // TODO
+    notify: (data: NewNotification) => {
+      const item = { id: makeId(), ...data };
+      setList([item, ...items]);
+      return item.id;
+    }, // TODO
+    dismiss: (id: string) => setList(items.filter((item) => item.id !== id)),
+    getSnapshot: () => items,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
   };
 }

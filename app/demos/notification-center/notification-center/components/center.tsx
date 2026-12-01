@@ -3,31 +3,56 @@
 // Radix Popover (`import { Popover } from "radix-ui"`) does the opening and closing: Root, Trigger, Portal, Content.
 // Put data-nc on the bell and the panel so they get the tokens from tokens.css.
 
+import { Popover } from "radix-ui";
 import type * as React from "react";
+import { BellIcon } from "../../demo-icons";
+import { CenterContext, useCenter } from "../context";
+import { useNotificationCenter } from "../hooks/use-notification-center";
 import type { Store } from "../store";
-
+import { NotificationCard } from "./notification";
 /** The root. Runs useNotificationCenter(store), shares it through the context, wraps everything in Popover.Root. */
 export function NotificationCenter({ store, children }: { store: Store; children: React.ReactNode }) {
-  // TODO: run the hook, provide the context, wrap children in Popover.Root (open / onOpenChange).
-  void store;
-  return <>{children}</>;
+  const center = useNotificationCenter(store);
+
+  return (
+    <CenterContext.Provider value={center}>
+      <Popover.Root open={center.open} onOpenChange={center.setOpen}>
+        {children}
+      </Popover.Root>
+    </CenterContext.Provider>
+  );
 }
 
 /** The bell: a Popover.Trigger showing the count. */
 export function NotificationTrigger() {
-  // TODO: a button with the bell icon (BellIcon from ../../demo-icons) and the number of notifications.
-  return null;
+  const center = useCenter();
+  return (
+    <Popover.Trigger data-nc="" data-nc-part="trigger">
+      <BellIcon />
+      <span data-nc-part="badge">{center.items.length}</span>
+    </Popover.Trigger>
+  );
 }
 
 /** The panel: Popover.Content holding whatever you put inside (heading, list). */
 export function NotificationPanel({ children }: { children: React.ReactNode }) {
-  // TODO: Popover.Portal + Popover.Content around children.
-  void children;
-  return null;
+  return (
+    <Popover.Portal>
+      <Popover.Content data-nc="" data-nc-part="panel">
+        {children}
+      </Popover.Content>
+    </Popover.Portal>
+  );
 }
 
 /** The list: one <NotificationCard> per notification, keyed by id. */
 export function NotificationList() {
-  // TODO: read items from useCenter() and render a <ul> of <NotificationCard id={…} />.
-  return null;
+  const center = useCenter();
+  return (
+    <ul data-nc-part="list">
+      {center.items.map((item) => (
+        <NotificationCard key={item.id} id={item.id} />
+      ))}
+    </ul>
+  );
 }

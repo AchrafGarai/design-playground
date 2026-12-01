@@ -1,11 +1,182 @@
-/* THE LOOK (layer 1: minimal)
- * Just enough to make the panel readable. Use the tokens from tokens.css (var(--nc-…)), never raw values.
- * Scope every rule under [data-nc] so nothing leaks into the page. Layer 8 replaces this with Tailwind.
+/* THE LOOK (layer 1)
+ * Plain CSS keyed on data-nc-part, matching the previous version (archive/notification-center-v1).
+ * Every value is a token from tokens.css; dark mode comes from the tokens. The bell and the panel carry data-nc,
+ * so the tokens reach everything inside them. No motion yet beyond hover colour fades: open/close is layer 3.
  */
 
-/* TODO: the panel: background var(--nc-panel), border var(--nc-line), radius var(--nc-radius-panel),
- * width var(--nc-width), padding var(--nc-panel-pad). */
+/* ── Bell ─────────────────────────────────────────────────────────────── */
+/* A round ghost button with the badge pinned to its top-right corner. */
+[data-nc][data-nc-part="trigger"] {
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--nc-trigger-size);
+  block-size: var(--nc-trigger-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--nc-radius-round);
+  background: transparent;
+  color: var(--nc-title);
+  cursor: pointer;
+  transition: background-color var(--nc-hover-duration) var(--nc-hover-easing);
+}
 
-/* TODO: the list: no bullets, cards spaced by var(--nc-gap). */
+[data-nc][data-nc-part="trigger"]:hover,
+[data-nc][data-nc-part="trigger"][data-state="open"] {
+  background: var(--nc-surface-hover);
+}
 
-/* TODO: the bell's count. */
+[data-nc][data-nc-part="trigger"] > svg {
+  inline-size: var(--nc-trigger-icon-size);
+  block-size: var(--nc-trigger-icon-size);
+}
+
+[data-nc] [data-nc-part="badge"] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  translate: 25% -25%;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-inline-size: var(--nc-badge-size);
+  block-size: var(--nc-badge-size);
+  padding-inline: calc(var(--nc-badge-size) / 4);
+  border-radius: var(--nc-radius-round);
+  background: var(--nc-badge);
+  color: var(--nc-badge-fg);
+  font-family: var(--nc-font);
+  font-size: var(--nc-badge-font-size);
+  font-weight: var(--nc-title-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* ── Panel ────────────────────────────────────────────────────────────── */
+[data-nc][data-nc-part="panel"] {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nc-gap);
+  inline-size: min(var(--nc-width), calc(100vw - var(--nc-collision-padding) * 2));
+  max-block-size: min(var(--nc-panel-max-height), var(--radix-popover-content-available-height));
+  margin-block-start: var(--nc-panel-offset);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--nc-panel-pad);
+  border: var(--nc-border-width) solid var(--nc-line);
+  border-radius: var(--nc-radius-panel);
+  background: var(--nc-panel);
+  backdrop-filter: blur(var(--nc-panel-blur));
+  box-shadow: var(--nc-shadow);
+  color: var(--nc-fg);
+  font-family: var(--nc-font);
+  line-height: var(--nc-line-height);
+}
+
+/* The "Notifications" heading (it's in the demo page, so it's reached through the panel). */
+[data-nc][data-nc-part="panel"] h2 {
+  margin: 0;
+  padding: var(--nc-header-pad-block) var(--nc-header-pad-inline);
+  color: var(--nc-title);
+  font-size: var(--nc-title-size);
+  font-weight: var(--nc-title-weight);
+}
+
+/* ── List + cards ─────────────────────────────────────────────────────── */
+[data-nc] [data-nc-part="list"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nc-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Flat until hovered, then a fill and a hairline border. */
+[data-nc] [data-nc-part="notification"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nc-section-gap);
+  padding: var(--nc-pad);
+  border: var(--nc-border-width) solid transparent;
+  border-radius: var(--nc-radius);
+  background: transparent;
+  box-shadow: var(--nc-card-shadow);
+  color: var(--nc-title);
+  font-size: var(--nc-title-size);
+  font-weight: var(--nc-title-weight);
+  overflow-wrap: anywhere;
+  transition:
+    background-color var(--nc-hover-duration) var(--nc-hover-easing),
+    border-color var(--nc-hover-duration) var(--nc-hover-easing);
+}
+
+[data-nc] [data-nc-part="notification"]:hover {
+  border-color: var(--nc-line);
+  background: var(--nc-surface-hover);
+}
+
+/* The X: hidden until the card is hovered or holds focus. */
+[data-nc] [data-nc-part="dismiss"] {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  inline-size: var(--nc-dismiss-size);
+  block-size: var(--nc-dismiss-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--nc-radius-action);
+  background: none;
+  color: var(--nc-meta);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    color var(--nc-hover-duration) var(--nc-hover-easing),
+    background-color var(--nc-hover-duration) var(--nc-hover-easing);
+}
+
+[data-nc] [data-nc-part="dismiss"] > svg {
+  inline-size: var(--nc-glyph-size);
+  block-size: var(--nc-glyph-size);
+}
+
+[data-nc] [data-nc-part="dismiss"]:hover {
+  background: var(--nc-panel);
+  color: var(--nc-title);
+}
+
+[data-nc] [data-nc-part="notification"]:focus-within [data-nc-part="dismiss"] {
+  opacity: 1;
+}
+
+/* Hover only where hover is real, so a tap doesn't leave it stuck on. */
+@media (hover: hover) {
+  [data-nc] [data-nc-part="notification"]:hover [data-nc-part="dismiss"] {
+    opacity: 1;
+  }
+}
+
+/* Touch: no hover, so the X always shows. */
+@media (hover: none) {
+  [data-nc] [data-nc-part="dismiss"] {
+    opacity: 1;
+  }
+}
+
+/* ── Focus rings, keyboard only ───────────────────────────────────────── */
+[data-nc][data-nc-part="panel"]:focus {
+  outline: none;
+}
+
+:is(
+  [data-nc][data-nc-part="trigger"],
+  [data-nc][data-nc-part="panel"],
+  [data-nc] [data-nc-part="dismiss"]
+):focus-visible {
+  outline: var(--nc-focus-width) solid var(--nc-accent);
+  outline-offset: var(--nc-focus-offset);
+}
