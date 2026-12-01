@@ -1,0 +1,11 @@
+/* THE LOOK (layer 1: minimal)
+ * Just enough to make the panel readable. Use the tokens from tokens.css (var(--nc-…)), never raw values.
+ * Scope every rule under [data-nc] so nothing leaks into the page. Layer 8 replaces this with Tailwind.
+ */
+
+/* TODO: the panel: background var(--nc-panel), border var(--nc-line), radius var(--nc-radius-panel),
+ * width var(--nc-width), padding var(--nc-panel-pad). */
+
+/* TODO: the list: no bullets, cards spaced by var(--nc-gap). */
+
+/* TODO: the bell's count. */
