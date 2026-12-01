@@ -94,12 +94,15 @@
   list-style: none;
 }
 
-/* Flat until hovered, then a fill and a hairline border. */
+/* Flat until hovered, then a fill and a hairline border.
+ * A grid: the title (plain text, so an anonymous grid item) takes the first column, the chevron and the X sit on
+ * the right of the first row, and the description spans the full width below. */
 [data-nc] [data-nc-part="notification"] {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--nc-section-gap);
+  column-gap: var(--nc-content-gap);
+  row-gap: var(--nc-content-gap);
   padding: var(--nc-pad);
   border: var(--nc-border-width) solid transparent;
   border-radius: var(--nc-radius);
@@ -108,6 +111,7 @@
   color: var(--nc-title);
   font-size: var(--nc-title-size);
   font-weight: var(--nc-title-weight);
+  line-height: var(--nc-line-height);
   overflow-wrap: anywhere;
   transition:
     background-color var(--nc-hover-duration) var(--nc-hover-easing),
@@ -119,10 +123,46 @@
   background: var(--nc-surface-hover);
 }
 
-/* The X: hidden until the card is hovered or holds focus. */
+/* The title: a button, so it reads as text and only shows it's clickable through the cursor and focus ring. */
+[data-nc] [data-nc-part="summary"] {
+  all: unset;
+  grid-column: 1;
+  grid-row: 1;
+  min-inline-size: 0;
+  border-radius: var(--nc-radius-action);
+  color: var(--nc-title);
+  font-size: var(--nc-title-size);
+  font-weight: var(--nc-title-weight);
+  line-height: var(--nc-line-height);
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* The expanded description: body text, full width, under the title. */
+[data-nc] [data-nc-part="description"] {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  margin: 0;
+  color: var(--nc-fg);
+  font-size: var(--nc-body-size);
+  font-weight: normal;
+}
+
+/* The chevron and the X: small icon buttons on the right, chevron first. Hidden until the card is hovered or
+ * holds focus. */
+[data-nc] [data-nc-part="toggle"] {
+  grid-column: 2;
+  grid-row: 1;
+}
+
 [data-nc] [data-nc-part="dismiss"] {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+[data-nc] :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) {
   appearance: none;
-  flex: none;
   display: grid;
   place-items: center;
   inline-size: var(--nc-dismiss-size);
@@ -139,30 +179,39 @@
     background-color var(--nc-hover-duration) var(--nc-hover-easing);
 }
 
-[data-nc] [data-nc-part="dismiss"] > svg {
+[data-nc] :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) > svg {
   inline-size: var(--nc-glyph-size);
   block-size: var(--nc-glyph-size);
 }
 
-[data-nc] [data-nc-part="dismiss"]:hover {
+[data-nc] :is([data-nc-part="toggle"], [data-nc-part="dismiss"]):hover {
   background: var(--nc-panel);
   color: var(--nc-title);
 }
 
-[data-nc] [data-nc-part="notification"]:focus-within [data-nc-part="dismiss"] {
+/* Expanded: the chevron points up and stays visible. */
+[data-nc] [data-nc-part="toggle"][aria-expanded="true"] {
   opacity: 1;
 }
 
-/* Hover only where hover is real, so a tap doesn't leave it stuck on. */
+[data-nc] [data-nc-part="toggle"][aria-expanded="true"] > svg {
+  rotate: 180deg;
+}
+
+[data-nc] [data-nc-part="notification"]:focus-within :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) {
+  opacity: 1;
+}
+
+/* Hover only where hover is real, so a tap doesn't leave them stuck on. */
 @media (hover: hover) {
-  [data-nc] [data-nc-part="notification"]:hover [data-nc-part="dismiss"] {
+  [data-nc] [data-nc-part="notification"]:hover :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) {
     opacity: 1;
   }
 }
 
-/* Touch: no hover, so the X always shows. */
+/* Touch: no hover, so they always show. */
 @media (hover: none) {
-  [data-nc] [data-nc-part="dismiss"] {
+  [data-nc] :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) {
     opacity: 1;
   }
 }
@@ -175,7 +224,9 @@
 :is(
   [data-nc][data-nc-part="trigger"],
   [data-nc][data-nc-part="panel"],
-  [data-nc] [data-nc-part="dismiss"]
+  [data-nc] [data-nc-part="dismiss"],
+  [data-nc] [data-nc-part="toggle"],
+  [data-nc] [data-nc-part="summary"]
 ):focus-visible {
   outline: var(--nc-focus-width) solid var(--nc-accent);
   outline-offset: var(--nc-focus-offset);

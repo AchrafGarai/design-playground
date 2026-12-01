@@ -7,6 +7,7 @@
 export type Notification = {
   id: string;
   title: string;
+  description?: string;
 };
 
 /** What you pass to notify(): everything except the id, which the store makes up. */

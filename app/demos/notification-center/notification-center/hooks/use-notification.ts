@@ -9,12 +9,19 @@ export type NotificationState = {
   /** undefined when the notification is gone (just dismissed). */
   data: Notification | undefined;
   dismiss: () => void;
+  toggle: () => void;
+  expanded: boolean;
 };
 
 export function useNotification(id: string): NotificationState {
   const center = useCenter();
   const data = center.items.find((item) => item.id === id);
   const dismiss = () => center.dismiss(id);
+  const toggle = () => {
+    if (canExpand) center.toggleExpanded(id);
+  };
+  const expanded = center.expandedId === id;
+  const canExpand = data?.description !== undefined;
 
-  return { data, dismiss };
+  return { data, dismiss, toggle, expanded };
 }

@@ -24,7 +24,7 @@ export default function Demo() {
   const send = () => {
     const pool = samples(icons);
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pick) store.notify({ title: pick.title });
+    if (pick) store.notify({ title: pick.title, description: pick.description });
   };
 
   return (

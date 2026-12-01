@@ -10,14 +10,8 @@ export type CenterState = {
   open: boolean;
   setOpen: (open: boolean) => void;
   dismiss: (id: string) => void;
-};
-
-/** Placeholder so the demo runs before the hook exists. Delete once the hook returns real state. */
-export const PLACEHOLDER_CENTER: CenterState = {
-  items: [],
-  open: false,
-  setOpen: () => {},
-  dismiss: () => {},
+  expandedId: string | null;
+  toggleExpanded: (id: string) => void;
 };
 
 export function useNotificationCenter(store: Store): CenterState {
@@ -25,6 +19,17 @@ export function useNotificationCenter(store: Store): CenterState {
   const items = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
   // TODO: open / closed state for the panel.
   const [open, setOpen] = useState(false);
+
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const toggleExpanded = (id: string) => {
+    if (id === expandedId) {
+      setExpandedId(null);
+    } else {
+      setExpandedId(id);
+    }
+  };
+
   // TODO: dismiss(id) that removes it from the store.
   const dismiss = (id: string) => store.dismiss(id);
   return {
@@ -32,5 +37,7 @@ export function useNotificationCenter(store: Store): CenterState {
     setOpen,
     items,
     dismiss,
+    expandedId,
+    toggleExpanded,
   };
 }
