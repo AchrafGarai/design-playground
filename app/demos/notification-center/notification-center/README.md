@@ -1,0 +1,164 @@
+# Notification center
+
+A bell that opens a panel of persistent, expandable notifications. Compound components on top of a headless
+hook, on top of a tiny store. Unstyled by default; an optional stylesheet and one token block give it its look.
+The full public API is specified in [`api.d.ts`](./api.d.ts), on purpose a separate spec rather than types
+generated from the code (so "go to definition" lands on the documented contract; the implementation is in
+`components/` and `hooks/`). The reasoning behind every behaviour is in `docs/decisions.md`.
+
+## Install
+
+One command, the shadcn way (no npm package: the registry is a JSON file this site publishes on every deploy):
+
+```bash
+npx shadcn@latest add https://<this-site>/r/notification-center.json
+```
+
+It copies this folder into `components/notification-center/` (or `src/components/…`) and installs `radix-ui`,
+`class-variance-authority`, `clsx` and `tailwind-merge`. The code is then yours. Needs React 19 and Tailwind v4
+(for the vendored button's classes); the rest is plain CSS.
+
+## Quick start
+
+```tsx
+import "./notification-center/tokens.css"; // the theme: CSS custom properties, scoped to [data-nc]
+import "./notification-center/styles.css"; // the default look (optional)
+import {
+  NotificationBadge, NotificationCenter, NotificationDismissAll, NotificationEmpty,
+  NotificationList, NotificationPanel, NotificationTrigger, notify,
+} from "./notification-center";
+
+<NotificationCenter>
+  <NotificationTrigger asChild>
+    <button><BellIcon /><NotificationBadge /></button>
+  </NotificationTrigger>
+  <NotificationPanel>
+    <NotificationList />                      {/* renders the default card for each notification */}
+    <NotificationEmpty>You're all caught up</NotificationEmpty>
+    <NotificationDismissAll />
+  </NotificationPanel>
+</NotificationCenter>
+
+const handle = notify({ title: "Build failed", description: "main · 2 tests", actions: [{ label: "Retry" }] });
+handle.update({ title: "Build passed" });
+```
+
+**Server rendering:** the list always renders empty on the server and in the first hydration pass, even when the
+store was created with `initial` items, so a pre-filled store can never cause a hydration mismatch. The items
+appear right after hydration. This is deliberate.
+
+`notify()` writes to a **global** default store, like Sonner's `toast()`. For isolation (two centers on a page,
+tests), create your own: `const store = createNotificationStore()` and pass `<NotificationCenter store={store}>`.
+
+Dependencies: `radix-ui` (Popover, Avatar, Slot), and for the vendored shadcn button `class-variance-authority`,
+`clsx`, `tailwind-merge`. The button ships inside the component on purpose, so it can't clash with your own.
+
+## Building your own card
+
+`<NotificationList>` takes a render function; compose the parts however you like. This is the default card
+([`components/default-notification.tsx`](./components/default-notification.tsx)):
+
+```tsx
+<NotificationList>
+  {(n) => (
+    <Notification id={n.id}>
+      <NotificationAvatar />
+      <NotificationSummary>               {/* the focusable article: arrow keys move between these */}
+        <NotificationTitle /> <NotificationTime /> <NotificationDescription />
+      </NotificationSummary>
+      <NotificationQuickAction />          {/* appears on hover/focus */}
+      <NotificationToggle />               {/* the chevron, only when there's something to expand */}
+      <NotificationDismiss />
+      <NotificationExpanded />             {/* details + actions, only while expanded */}
+    </Notification>
+  )}
+</NotificationList>
+```
+
+Every part accepts `asChild` (Radix Slot) and forwards refs and native props; your handlers run first and can
+`preventDefault()` ours.
+
+## Styling
+
+Parts carry `data-nc-part="…"` and their state as `data-*`; style those (that's all `styles.css` does).
+
+| Part | State attributes |
+|---|---|
+| `trigger`, `panel` | `data-state="open\|closed"`, panel: `data-side`, `data-empty`, `data-entered` |
+| `badge` | `data-count`, `data-pinging` |
+| `notification` | `data-state="expanded\|collapsed"`, `data-unread`, `data-expandable`, `data-swiping`, `data-dismissing`, `data-exit="leaving\|closing"` |
+
+**Theme** = [`tokens.css`](./tokens.css). Override any `--nc-*` property on `[data-nc]` or an ancestor. No value in
+the component is hardcoded.
+
+**Motion has three roles.** Every animation uses one, so the stack moves as one thing:
+
+| Role | Used for | Default |
+|---|---|---|
+| `--nc-move-*` | things that travel: cards entering, springing back, drifting out | snappy spring (ζ 0.72) |
+| `--nc-size-*` | things that change size: panel opening, expand/collapse, a gap closing | smooth spring (ζ 0.87) |
+| `--nc-fade-*` | opacity and colour: fades, hover fills, corner controls | 220ms ease-out |
+
+Semantic aliases (`--nc-enter-*`, `--nc-expand-*`, `--nc-reflow-*`…) point at the roles; override one to single it
+out. Springs are CSS `linear()` curves generated by [`tools/spring.mjs`](./tools/spring.mjs). Reduced motion
+collapses the roles to short fades.
+
+## Behaviour
+
+- **Keyboard:** the bell opens the panel and focuses it; ↓/↑ enter and move through the cards (wrapping), Home/End
+  jump, Enter/Space expand, Delete/Backspace dismiss, Esc collapses an open card before it closes the panel and
+  returns focus to the bell. Not a dialog: no focus trap.
+- **Swipe:** horizontal drags (vertical ones scroll), with a rubber band the wrong way. A release dismisses when
+  where it would coast to passes half the width; the card keeps the finger's speed through the release.
+- **Dismiss** (swipe, X, Delete, an action, Clear all) is two overlapping phases: the card leaves, then its gap
+  closes so the cards below glide up. `onDismiss` fires after that. Focus moves to the neighbour immediately.
+- **Screen readers:** one polite live region announces arrivals ("New from GitHub: Build failed", or "3 new
+  notifications") and "All notifications cleared"; the empty state is a status, so removing the last card one by
+  one is announced too. Each card is an article named by its title, described by
+  unread / description / time.
+- **Relative times** ("2 minutes ago") share one clock: a 30s tick while the panel is open, plus a refresh when the
+  tab becomes visible again.
+- **Windows High Contrast** (`forced-colors`): cards get real borders, the unread dot and focus rings use system
+  colours.
+- **Development warnings:** a custom card that references a part it didn't render (e.g. no `<NotificationTitle>`,
+  so the card would have no accessible name) logs a warning naming the missing part. Nothing in production.
+- **Controlled or not:** `open`/`onOpenChange` on the center, `expanded`/`onExpandedChange` on a card. Every path
+  that changes expansion (including Escape and dismiss) calls `onExpandedChange`.
+
+## What it does not do
+
+No reordering or drag-to-reorder. No auto-dismiss timers: this is a persistent center (use a toast library for
+transient messages). No grouping by source yet. No portal: the panel renders next to the bell.
+
+## Files
+
+```
+index.ts                 public exports
+api.d.ts                 the public API, specified and documented
+store.ts                 the notification store + notify()
+labels.ts                default strings (all overridable)
+context.ts               React contexts for the center and for one card
+tokens.css / styles.css  theme / default look
+components/
+  center.tsx             NotificationCenter, Trigger, Badge, Panel, List, Empty, DismissAll
+  notification.tsx       Notification and its parts (Avatar … Dismiss)
+  default-notification.tsx  the standard card composition
+hooks/
+  use-notification-center.ts  the center: composes the hooks below, hands out prop getters
+  use-notification.ts         one card: composes the card hooks, hands out prop getters
+  use-expansion.ts            who is expanded; the one path every change goes through
+  use-roving-focus.ts         arrow-key focus between cards
+  use-dismissal.ts            two-phase dismiss, Clear all
+  use-announcer.ts            the live region
+  use-presence.ts             keep mounted until exit transitions settle
+  use-now.ts                  the shared clock for relative times
+  use-line-clamp.ts           truncation → expandable; measured heights for the clamp animation
+  use-swipe.ts                the gesture (constants documented at the top)
+  use-exit.ts                 how a dismissed card leaves
+lib/
+  merge-props.ts         prop-getter merging (handlers chained, refs composed)
+  motion.ts              velocity-matched easing for swipe release
+  dom.ts                 small DOM helpers (read tokens, wait for transitions)
+ui/                      vendored shadcn Button + cn
+tools/spring.mjs         generates the linear() spring tokens
+```

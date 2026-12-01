@@ -1,0 +1,238 @@
+/*
+ * Notification center tokens. The ONLY place raw values live for this component.
+ * Scoped to the component root ([data-nc]), never the document root (docs/decisions.md §3).
+ * One theme (portfolio), light and dark. Dark: a .dark ancestor (or .dark on the root).
+ * To retheme, override these custom properties on [data-nc] or any ancestor.
+ */
+
+/* ── Theme: "portfolio" (work.achrafgarai.com) ──────────────────────────────────────── */
+[data-nc] {
+  /* colour */
+  --nc-surface: #fff;
+  --nc-surface-hover: #f6f6f6;
+  --nc-panel: #fff; /* the popover; cards sit flat on it until hovered */
+  --nc-badge: #1a6fe8;
+  --nc-badge-fg: #fff; /* 4.7:1 on badge */
+  --nc-sonar: rgb(26 111 232 / 26%); /* the ring that pulses out of the bell */
+  --nc-title: #000;
+  --nc-fg: #4a4a4c;
+  --nc-meta: #707070; /* on surface and surface-hover only (4.4:1 on panel) */
+  --nc-line: rgb(125 125 125 / 9%);
+  --nc-line-strong: rgb(125 125 125 / 15%);
+  --nc-accent: #1a6fe8; /* focus ring */
+  --nc-action: #000; /* primary action fill */
+  --nc-action-fg: #fff;
+  --nc-danger: #c62828; /* destructive action text, 5.6:1 on surface (the site's #ef4444 is 3.8:1) */
+  --nc-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 2px 6px -2px rgb(0 0 0 / 0.05); /* the panel only, barely there */
+  --nc-card-shadow: none; /* cards sit inside the panel's shadow; a second one doubles the edge */
+
+  /* type */
+  --nc-font:
+    system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --nc-title-size: 0.875rem; /* 14 */
+  --nc-title-weight: 500; /* contrast comes from colour (title vs fg), not weight */
+  --nc-body-size: 0.8125rem; /* 13 */
+  --nc-meta-size: 0.75rem; /* 12 */
+  --nc-action-size: 0.8125rem; /* 13 */
+  --nc-action-weight: 500;
+  --nc-line-height: 1.4;
+
+  /* spacing */
+  --nc-width: 22.5rem; /* 360, the panel */
+  --nc-panel-max-height: 32rem; /* the list scrolls past this */
+  --nc-panel-offset: 0.75rem; /* gap between the bell and the panel */
+  --nc-panel-pad: 0.5rem;
+  --nc-header-pad-block: 0.375rem; /* "Notifications" + "Clear all" row */
+  --nc-header-pad-inline: calc(var(--nc-pad) - var(--nc-panel-pad) / 2); /* aligns with card content */
+  --nc-gap: 0.5rem; /* between cards in the list */
+  --nc-pad: 0.875rem; /* inside a card */
+  --nc-content-gap: 0.25rem; /* title → description */
+  --nc-section-gap: 0.75rem; /* body → expanded → actions */
+  --nc-avatar-size: 2rem;
+  --nc-trigger-size: 2.5rem; /* the ghost bell button */
+  --nc-trigger-icon-size: 1.25rem;
+  --nc-badge-size: 1.125rem;
+  --nc-badge-font-size: 0.6875rem; /* 11 */
+  --nc-glyph-size: 1rem; /* icons inside buttons */
+  --nc-dot-size: 0.5rem; /* unread dot */
+  --nc-border-width: 1px; /* hairlines */
+  --nc-focus-width: 2px;
+  --nc-focus-offset: 2px;
+  --nc-sonar-width: 2px;
+  --nc-panel-blur: 0px; /* backdrop blur behind a translucent panel */
+  --nc-collision-padding: 8px; /* px: read by JS for positioning near viewport edges */
+  --nc-action-height: 2rem;
+  --nc-dismiss-size: 1.5rem; /* side quick action */
+  --nc-corner-dismiss-size: 1.25rem; /* the X that sits on the card's top-right corner */
+  --nc-min-target: 24px; /* smallest hit area (WCAG 2.5.8); small visuals extend to this */
+
+  /* radius */
+  /* Cards are concentric with the panel: card radius = panel radius − panel padding (20 − 8 = 12). */
+  --nc-radius: calc(var(--nc-radius-panel) - var(--nc-panel-pad));
+  --nc-radius-action: 8px; /* everything inside a card: actions, side controls, avatar */
+  --nc-radius-icon: var(--nc-radius-action);
+  --nc-radius-panel: 20px;
+  --nc-radius-avatar: var(--nc-radius-action);
+  --nc-radius-round: 999px; /* badge, sonar ring */
+
+  /* motion: scale */
+  --nc-duration-instant: 80ms; /* press */
+  --nc-duration-fast: 150ms; /* hover, fades */
+  --nc-duration-base: 220ms; /* exits */
+  --nc-duration-slow: 300ms; /* largest non-spring moves */
+  --nc-stagger: 40ms; /* dismiss-all; the portfolio's 70ms hero stagger is too slow for 20 items */
+
+  /* motion: easings */
+  --nc-ease-out: cubic-bezier(0, 0, 0.2, 1); /* true ease-out (decisions §5) */
+  --nc-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* motion: springs (tools/spring.mjs <stiffness> <damping>). A spring is a curve + the time it takes to settle. */
+  /* stiffness 500, damping 32 (ζ 0.72): 3.7% overshoot. Responding: reflow, swipe return, panel opening. */
+  --nc-spring-snappy: linear(
+    0,
+    0.058,
+    0.186,
+    0.345,
+    0.504,
+    0.649,
+    0.77,
+    0.865,
+    0.935,
+    0.983,
+    1.014,
+    1.03,
+    1.037,
+    1.037,
+    1.034,
+    1.028,
+    1.022,
+    1.016,
+    1.011,
+    1.007,
+    1.004,
+    1.002,
+    1,
+    0.999,
+    0.999,
+    1
+  );
+  --nc-spring-snappy-duration: 390ms;
+  /* stiffness 300, damping 30 (ζ 0.87): 0.4% overshoot. Height: content must not visibly bounce. */
+  --nc-spring-smooth: linear(
+    0,
+    0.035,
+    0.116,
+    0.22,
+    0.331,
+    0.441,
+    0.542,
+    0.633,
+    0.711,
+    0.777,
+    0.831,
+    0.874,
+    0.909,
+    0.936,
+    0.956,
+    0.971,
+    0.982,
+    0.99,
+    0.996,
+    0.999,
+    1.002,
+    1.003,
+    1.003,
+    1.004,
+    1.004,
+    1.003,
+    1.003,
+    1.002,
+    1.002,
+    1.002,
+    1
+  );
+  --nc-spring-smooth-duration: 480ms;
+
+  /* motion: distances */
+  --nc-enter-distance: 1.125rem; /* cards come out of the bell from this far (subtle: −25%) */
+  --nc-press-scale: 0.97;
+  --nc-open-scale: 0.96; /* the panel grows from 96% out of the bell */
+  --nc-sonar-scale: 2.2; /* the ring grows to 2.2× the bell (was 2.6, −25% travel) */
+  --nc-sonar-opacity: 0.75; /* the ring starts at 75%, not full strength */
+  /* sonar: one ring, 700ms. Longer than 300ms because it travels far and is ambient, never blocking. */
+  --nc-sonar-duration: 700ms;
+  --nc-sonar-easing: var(--nc-ease-out);
+  --nc-cascade-stagger: 24ms; /* cards ripple out of the bell one after another on open */
+
+  /* motion: ROLES. Every animation in the component uses one of these three, so the whole stack moves alike.
+     Change a role and every motion of that kind changes with it (decisions §23).
+     - move: things that travel (cards entering, springing back, drifting out): the snappy spring, a hint of life.
+     - size: things that change size (panel opening, expand/collapse, a gap closing): the smooth spring, no bounce
+       under the pointer.
+     - fade: opacity and colour (fades, hover fills, corner controls): ease-out. */
+  --nc-move-duration: var(--nc-spring-snappy-duration);
+  --nc-move-easing: var(--nc-spring-snappy);
+  --nc-size-duration: var(--nc-spring-smooth-duration);
+  --nc-size-easing: var(--nc-spring-smooth);
+  --nc-fade-duration: var(--nc-duration-base);
+  --nc-fade-easing: var(--nc-ease-out);
+  /* A dismissed card's gap starts closing when it is this far through leaving, so the two read as one motion. */
+  --nc-exit-overlap: 0.45;
+
+  /* motion: semantic aliases (what the component reads). Each points at a role; override one to single it out. */
+  --nc-enter-duration: var(--nc-move-duration);
+  --nc-enter-easing: var(--nc-move-easing);
+  --nc-exit-duration: var(--nc-move-duration);
+  --nc-exit-easing: var(--nc-move-easing);
+  --nc-expand-duration: var(--nc-size-duration);
+  --nc-expand-easing: var(--nc-size-easing);
+  --nc-reflow-duration: var(--nc-size-duration);
+  --nc-reflow-easing: var(--nc-size-easing);
+  --nc-open-duration: var(--nc-size-duration);
+  --nc-open-easing: var(--nc-size-easing);
+  --nc-open-fade-duration: var(--nc-fade-duration);
+  --nc-hover-duration: var(--nc-fade-duration);
+  --nc-hover-easing: var(--nc-fade-easing);
+  --nc-press-duration: var(--nc-duration-instant);
+  --nc-press-easing: var(--nc-ease-out);
+}
+
+.dark [data-nc],
+[data-nc].dark {
+  --nc-surface: hsl(240 2% 16%);
+  --nc-surface-hover: hsl(240 2% 19%);
+  --nc-panel: hsl(240 2% 14%);
+  --nc-badge: #6cb6ff;
+  --nc-badge-fg: #18181a;
+  --nc-sonar: rgb(108 182 255 / 26%);
+  --nc-title: #e4e4e6;
+  --nc-fg: #a6a6a9;
+  --nc-meta: #939396;
+  --nc-line: rgb(125 125 125 / 16%); /* the portfolio's 40% was loud on cards */
+  --nc-line-strong: rgb(125 125 125 / 26%);
+  --nc-accent: #6cb6ff;
+  --nc-action: #e4e4e6;
+  --nc-action-fg: #18181a;
+  --nc-danger: #ff8a80;
+  --nc-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 2px 6px -2px rgb(0 0 0 / 0.25);
+}
+
+/* ── Reduced motion: a quieter version, not off. Fades stay, travel and overshoot go. ── */
+@media (prefers-reduced-motion: reduce) {
+  [data-nc] {
+    --nc-enter-distance: 0px;
+    --nc-press-scale: 1;
+    --nc-open-scale: 1;
+    /* the roles collapse to short ease-out fades; the aliases follow */
+    --nc-move-duration: var(--nc-duration-fast);
+    --nc-move-easing: var(--nc-ease-out);
+    --nc-size-duration: var(--nc-duration-fast);
+    --nc-size-easing: var(--nc-ease-out);
+    --nc-fade-duration: var(--nc-duration-fast);
+    --nc-expand-duration: var(--nc-duration-instant);
+    --nc-stagger: 0ms;
+    --nc-cascade-stagger: 0ms;
+    --nc-sonar-scale: 1; /* the ring fades in place instead of travelling */
+    --nc-sonar-duration: var(--nc-duration-slow);
+  }
+}

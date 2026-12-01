@@ -1,0 +1,297 @@
+/*
+ * 6 · THE LOOK
+ * Every part has a data-learn="…" attribute; this file styles those. All the values (colours, sizes, durations,
+ * easings) are tokens from ../notification-center/tokens.css, the same ones the real component uses. Tokens are
+ * CSS custom properties (--nc-…) set on any element with a data-nc attribute: the bell and the panel have one.
+ * Dark mode and reduced motion come for free: tokens.css changes the values, this file never needs to know.
+ */
+
+/* ─── BLOCK 1: The bell and its badge ───
+   A round, borderless icon button. `position: relative` lets the badge sit on its top-right corner. */
+[data-learn="bell"] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--nc-trigger-size);
+  block-size: var(--nc-trigger-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--nc-radius-round);
+  background: transparent;
+  color: var(--nc-title);
+  cursor: pointer;
+  transition: background-color var(--nc-hover-duration) var(--nc-hover-easing);
+}
+[data-learn="bell"]:hover,
+[data-learn="bell"][data-state="open"] {
+  background: var(--nc-surface-hover);
+}
+[data-learn="bell"] > svg {
+  inline-size: var(--nc-trigger-icon-size);
+  block-size: var(--nc-trigger-icon-size);
+}
+[data-learn="badge"] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--nc-badge-size);
+  block-size: var(--nc-badge-size);
+  padding-inline: calc(var(--nc-badge-size) / 4);
+  border-radius: var(--nc-radius-round);
+  background: var(--nc-badge);
+  color: var(--nc-badge-fg);
+  font-family: var(--nc-font);
+  font-size: var(--nc-badge-font-size);
+  font-weight: var(--nc-title-weight);
+}
+
+/* ─── BLOCK 2: The panel, and its open/close animation (CSS does it) ───
+   Open: @starting-style says "the first frame looks like this" (transparent and slightly small), so the browser
+   animates from there to the normal style. No JavaScript needed to fade in.
+   Close: data-state="closed" fades it out; usePresence (3-use-center.ts) waits for that fade, then removes it. */
+[data-learn="panel"] {
+  box-sizing: border-box;
+  inline-size: min(var(--nc-width), calc(100vw - var(--nc-collision-padding) * 2));
+  max-block-size: var(--nc-panel-max-height);
+  margin-block-start: var(--nc-panel-offset);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--nc-gap);
+  padding: var(--nc-panel-pad);
+  border: var(--nc-border-width) solid var(--nc-line);
+  border-radius: var(--nc-radius-panel);
+  background: var(--nc-panel);
+  box-shadow: var(--nc-shadow);
+  color: var(--nc-fg);
+  font-family: var(--nc-font);
+  line-height: var(--nc-line-height);
+  /* Grow out of the bell, not out of the panel's centre. Radix provides this variable. */
+  transform-origin: var(--radix-popover-content-transform-origin);
+  transition:
+    opacity var(--nc-open-fade-duration) var(--nc-fade-easing),
+    scale var(--nc-open-duration) var(--nc-open-easing);
+}
+@starting-style {
+  [data-learn="panel"] {
+    opacity: 0;
+    scale: var(--nc-open-scale);
+  }
+}
+[data-learn="panel"][data-state="closed"] {
+  opacity: 0;
+  scale: var(--nc-open-scale);
+  pointer-events: none;
+}
+/* Arrow keys scroll an off-screen card into view: smoothly, unless the user asked their system for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-learn="panel"] {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ─── BLOCK 3: Header, footer, empty state, Clear all ─── */
+[data-learn="header"],
+[data-learn="footer"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--nc-header-pad-block) var(--nc-header-pad-inline);
+}
+[data-learn="footer"] {
+  justify-content: flex-end;
+}
+/* :empty matches an element with nothing inside: when Clear all is gone, so is the footer's padding. CSS does it. */
+[data-learn="footer"]:empty {
+  display: none;
+}
+[data-learn="heading"] {
+  margin: 0;
+  color: var(--nc-title);
+  font-size: var(--nc-title-size);
+  font-weight: var(--nc-title-weight);
+}
+[data-learn="clear-all"] {
+  padding: var(--nc-content-gap) var(--nc-section-gap);
+  border: 0;
+  border-radius: var(--nc-radius-action);
+  background: none;
+  color: var(--nc-title);
+  font: inherit;
+  font-size: var(--nc-meta-size);
+  font-weight: var(--nc-action-weight);
+  cursor: pointer;
+}
+[data-learn="clear-all"]:hover {
+  background: var(--nc-surface-hover);
+}
+[data-learn="empty"] {
+  padding: var(--nc-pad);
+  color: var(--nc-meta);
+  font-size: var(--nc-body-size);
+  text-align: center;
+}
+
+/* ─── BLOCK 4: The list and one card ───
+   A card is a two-column grid: avatar on the left, everything else on the right. It sits flat on the panel and
+   gets a fill only on hover, or while expanded (so the open card reads as one unit). */
+[data-learn="list"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nc-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+[data-learn="card"] {
+  display: grid;
+  grid-template-columns: var(--nc-avatar-size) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--nc-section-gap);
+  padding: var(--nc-pad);
+  border: var(--nc-border-width) solid transparent;
+  border-radius: var(--nc-radius);
+  transition:
+    background-color var(--nc-hover-duration) var(--nc-hover-easing),
+    border-color var(--nc-hover-duration) var(--nc-hover-easing);
+}
+[data-learn="card"]:hover,
+[data-learn="card"][data-state="expanded"] {
+  border-color: var(--nc-line);
+  background: var(--nc-surface-hover);
+}
+[data-learn="avatar"] {
+  display: grid;
+  place-items: center;
+  inline-size: var(--nc-avatar-size);
+  block-size: var(--nc-avatar-size);
+  border-radius: var(--nc-radius-avatar);
+  background: var(--nc-surface-hover);
+  color: var(--nc-title);
+  font-size: var(--nc-meta-size);
+  font-weight: var(--nc-title-weight);
+  object-fit: cover;
+}
+
+/* The right-hand side: [summary][chevron][X] on the first row, the details across the whole second row. */
+[data-learn="body"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  column-gap: var(--nc-content-gap);
+}
+[data-learn="summary"] {
+  display: grid;
+  gap: var(--nc-content-gap);
+  border-radius: var(--nc-radius-action);
+  cursor: pointer;
+}
+[data-learn="title"] {
+  color: var(--nc-title);
+  font-size: var(--nc-title-size);
+  font-weight: var(--nc-title-weight);
+  overflow-wrap: anywhere;
+}
+[data-learn="description"] {
+  color: var(--nc-fg);
+  font-size: var(--nc-body-size);
+}
+
+/* ─── BLOCK 5: The chevron and the X: shown on hover or focus (CSS does it) ───
+   Hidden (transparent) at rest. :focus-within means "this element or anything inside it has focus", so tabbing
+   into a card reveals them too. The hover rule only applies on devices that can really hover, so on a phone a
+   tap doesn't leave them stuck on; there they're simply always visible. */
+[data-learn="toggle"],
+[data-learn="dismiss"] {
+  display: grid;
+  place-items: center;
+  inline-size: var(--nc-dismiss-size);
+  block-size: var(--nc-dismiss-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--nc-radius-action);
+  background: none;
+  color: var(--nc-meta);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--nc-hover-duration) var(--nc-hover-easing),
+    background-color var(--nc-hover-duration) var(--nc-hover-easing);
+}
+[data-learn="toggle"] svg,
+[data-learn="dismiss"] svg {
+  inline-size: var(--nc-glyph-size);
+  block-size: var(--nc-glyph-size);
+}
+[data-learn="toggle"]:hover,
+[data-learn="dismiss"]:hover {
+  background: var(--nc-surface);
+  color: var(--nc-title);
+}
+[data-learn="card"]:focus-within :is([data-learn="toggle"], [data-learn="dismiss"]),
+[data-learn="card"][data-state="expanded"] [data-learn="toggle"] {
+  opacity: 1;
+}
+@media (hover: hover) {
+  [data-learn="card"]:hover :is([data-learn="toggle"], [data-learn="dismiss"]) {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  [data-learn="toggle"],
+  [data-learn="dismiss"] {
+    opacity: 1;
+  }
+}
+/* The chevron flips when the card is open. */
+[data-learn="toggle"] svg {
+  transition: rotate var(--nc-expand-duration) var(--nc-expand-easing);
+}
+[data-learn="card"][data-state="expanded"] [data-learn="toggle"] svg {
+  rotate: 180deg;
+}
+
+/* ─── BLOCK 6: Expand and collapse: a height animation in pure CSS ───
+   Browsers can't animate `height: auto`. The trick: make the region a grid with one row, and animate that row's
+   size from 0fr (nothing) to 1fr (exactly as tall as the content). Three boxes, three jobs:
+   details = the animated grid · details-clip = hides what doesn't fit yet · details-content = the padding
+   (padding on the clip box would stop it from shrinking all the way to zero). */
+[data-learn="details"] {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--nc-expand-duration) var(--nc-expand-easing);
+}
+[data-learn="details"][data-state="open"] {
+  grid-template-rows: 1fr;
+}
+[data-learn="details-clip"] {
+  min-block-size: 0;
+  overflow: hidden;
+}
+[data-learn="details-content"] {
+  padding-block-start: var(--nc-section-gap);
+  color: var(--nc-fg);
+  font-size: var(--nc-body-size);
+}
+
+/* ─── BLOCK 7: Focus rings ───
+   :focus-visible only shows the ring when it helps (keyboard), not after every mouse click. */
+[data-learn="panel"]:focus {
+  outline: none;
+}
+[data-learn="panel"]:focus-visible,
+[data-learn="summary"]:focus-visible,
+[data-learn="bell"]:focus-visible,
+[data-learn="toggle"]:focus-visible,
+[data-learn="dismiss"]:focus-visible,
+[data-learn="clear-all"]:focus-visible {
+  outline: var(--nc-focus-width) solid var(--nc-accent);
+  outline-offset: var(--nc-focus-offset);
+}
+
+/* ─── How this connects ───
+   The demo page imports this file and ../notification-center/tokens.css. It styles the data-learn attributes set in
+   5-components.tsx and 4-use-notification.ts (data-state comes from the hooks: expanded or not, open or closed). */
