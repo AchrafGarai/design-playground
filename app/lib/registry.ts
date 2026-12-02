@@ -30,7 +30,8 @@ export function buildRegistry(
     if (!load) throw new Error(`app/demos/${folder} has a meta.ts but no index.tsx`);
     demos.push({ ...meta, load });
   }
-  return demos.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+  // Newest first: `order` grows with each new demo (pnpm new:demo gives the next number), so highest = most recent.
+  return demos.sort((a, b) => b.order - a.order || a.slug.localeCompare(b.slug));
 }
 
 // Metadata is eager (tiny, needed for sidebar/home/meta tags); components are lazy chunks.
@@ -51,9 +52,9 @@ export function getDemo(slug: string | undefined): Demo | undefined {
   return demos.find((d) => d.slug === slug);
 }
 
-/** The most recent demo: highest `order`. */
+/** The most recent demo: highest `order`, so the first in the list. */
 export function latestDemo(): Demo | undefined {
-  return demos.at(-1);
+  return demos[0];
 }
 
 const lazyCache = new Map<string, LazyExoticComponent<ComponentType>>();

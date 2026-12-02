@@ -17,5 +17,5 @@ export async function discoverDemos(): Promise<DemoMeta[]> {
     };
     metas.push(parseDemoMeta(mod.meta, folder));
   }
-  return metas.sort((a, b) => a.order - b.order);
+  return metas.sort((a, b) => b.order - a.order); // newest first, like the sidebar
 }

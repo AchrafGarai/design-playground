@@ -17,7 +17,7 @@ describe("registry", () => {
     expect(demos.some((d) => d.slug.startsWith("_") || d.slug.includes("SLUG"))).toBe(false);
   });
 
-  it("sorts by order and ignores _ folders", () => {
+  it("sorts newest first (highest order) and ignores _ folders", () => {
     const list = buildRegistry(
       {
         "../demos/b/meta.ts": meta("b", 2),
@@ -27,7 +27,7 @@ describe("registry", () => {
       { "../demos/a/index.tsx": load, "../demos/b/index.tsx": load },
       parseDemoMeta,
     );
-    expect(list.map((d) => d.slug)).toEqual(["a", "b"]);
+    expect(list.map((d) => d.slug)).toEqual(["b", "a"]);
   });
 
   it("fails when a meta has no index.tsx", () => {

@@ -103,15 +103,16 @@ test("at 375px the sidebar is a drawer, with no horizontal scroll", async () => 
 test("project rows support arrow-key navigation", async () => {
   await visit("/");
   const projects = page.getByRole("region", { name: /^Projects/ });
-  const row = projects.getByRole("link", { name: /Mood → UI/ });
-  const next = projects.getByRole("link", { name: /Ribbon/ });
+  // Newest first: Notification center, Ribbon, Mood → UI.
+  const row = projects.getByRole("link", { name: /Ribbon/ });
+  const next = projects.getByRole("link", { name: /Mood → UI/ });
   (row.element() as HTMLElement).focus();
   await userEvent.keyboard("{ArrowDown}");
   await expect.element(next).toHaveFocus();
   await userEvent.keyboard("{ArrowUp}");
   await expect.element(row).toHaveFocus();
   await userEvent.keyboard("{Enter}");
-  await expect.poll(() => url.current).toBe("/p/mood-ui");
+  await expect.poll(() => url.current).toBe("/p/ribbon");
 });
 
 test("theme toggle switches to dark, persists across reloads, without console errors", async () => {
