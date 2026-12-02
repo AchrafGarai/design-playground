@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from "react";
+import { type RefObject, useLayoutEffect, useState } from "react";
 
 export function usePresence(open: boolean, ref: RefObject<HTMLElement | null>) {
   const [mounted, setMounted] = useState(open);

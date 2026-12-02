@@ -19,6 +19,9 @@ export function NotificationCenter({ store, children }: { store: Store; children
       <Popover.Root open={center.open} onOpenChange={center.setOpen}>
         {children}
       </Popover.Root>
+      <span data-nc="" data-nc-part="announcer" aria-live="polite">
+        {center.announcement}
+      </span>
     </CenterContext.Provider>
   );
 }
@@ -27,7 +30,7 @@ export function NotificationCenter({ store, children }: { store: Store; children
 export function NotificationTrigger() {
   const center = useCenter();
   return (
-    <Popover.Trigger data-nc="" data-nc-part="trigger">
+    <Popover.Trigger data-nc="" data-nc-part="trigger" aria-label={`Notifications, ${center.items.length}`}>
       <BellIcon />
       <span data-nc-part="badge">{center.items.length}</span>
     </Popover.Trigger>
@@ -40,7 +43,15 @@ export function NotificationPanel({ children }: { children: React.ReactNode }) {
   if (!center.mounted) return null;
   return (
     <Popover.Portal forceMount>
-      <Popover.Content forceMount data-nc="" data-nc-part="panel">
+      <Popover.Content
+        forceMount
+        aria-label="Notifications"
+        ref={center.panelRef}
+        data-nc=""
+        data-nc-part="panel"
+        {...center.roving.getContainerProps()}
+        onEscapeKeyDown={center.onEscapeKeyDown}
+      >
         {children}
       </Popover.Content>
     </Popover.Portal>
@@ -50,11 +61,18 @@ export function NotificationPanel({ children }: { children: React.ReactNode }) {
 /** The list: one <NotificationCard> per notification, keyed by id. */
 export function NotificationList() {
   const center = useCenter();
-  return (
-    <ul data-nc-part="list">
-      {center.items.map((item) => (
-        <NotificationCard key={item.id} id={item.id} />
-      ))}
-    </ul>
-  );
+  if (center.items.length > 0) {
+    return (
+      <ul data-nc-part="list">
+        {center.items.map((item) => (
+          <NotificationCard key={item.id} id={item.id} />
+        ))}
+      </ul>
+    );
+  } else {
+    return <NotificationEmpty />;
+  }
+}
+export function NotificationEmpty() {
+  return <p data-nc-part="empty">You're All Cought Up</p>;
 }

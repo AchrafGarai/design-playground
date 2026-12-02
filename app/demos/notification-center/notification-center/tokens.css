@@ -46,6 +46,7 @@
   --nc-header-pad-inline: calc(var(--nc-pad) - var(--nc-panel-pad) / 2); /* aligns with card content */
   --nc-gap: 0.5rem; /* between cards in the list */
   --nc-pad: 0.875rem; /* inside a card */
+  --nc-visually-hidden-size: 1px; /* screen-reader-only box: 1px, not 0, so every reader still reads it */
   --nc-content-gap: 0.25rem; /* title → description */
   --nc-section-gap: 0.75rem; /* body → expanded → actions */
   --nc-avatar-size: 2rem;

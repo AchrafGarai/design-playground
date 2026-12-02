@@ -101,6 +101,29 @@
   font-weight: var(--nc-title-weight);
 }
 
+/* Nothing left: a quiet centred line where the list was. Body colour, since meta on the panel is under AA. */
+[data-nc] [data-nc-part="empty"] {
+  margin: 0;
+  padding: var(--nc-pad);
+  color: var(--nc-fg);
+  font-size: var(--nc-body-size);
+  text-align: center;
+}
+
+/* The live region next to the provider: read by screen readers, never seen. Off the layout so it can't push the
+ * bell around. */
+[data-nc][data-nc-part="announcer"] {
+  position: absolute;
+  inline-size: var(--nc-visually-hidden-size);
+  block-size: var(--nc-visually-hidden-size);
+  margin: calc(var(--nc-visually-hidden-size) * -1);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ── List + cards ─────────────────────────────────────────────────────── */
 [data-nc] [data-nc-part="list"] {
   display: flex;
@@ -252,4 +275,13 @@
   [data-nc][data-nc-part="panel"] {
     transition: none;
   }
+}
+
+[data-nc-part="announcer"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
