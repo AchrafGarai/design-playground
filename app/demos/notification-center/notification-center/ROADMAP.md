@@ -100,7 +100,7 @@ Done when:
 - [ ] reduced motion removes cards without the slide
 - [ ] long descriptions clamp, and a clamped card can expand
 
-## 8. Styling
+## 8. Styling (done differently: plain CSS + tokens, with an opt-in shadcn theme; see docs/decisions.md §29)
 
 Replace the minimal `styles.css` with Tailwind utilities on shadcn theme variables (`bg-popover`,
 `text-muted-foreground`, `border`, `ring`…), keeping `tokens.css` for motion and sizes. It should look right in
@@ -112,3 +112,10 @@ Done when:
 - [ ] hover, focus-visible and pressed states on every control
 - [ ] `styles.css` holds only what Tailwind can't express (transitions, `@starting-style`)
 - [ ] the demo page looks finished
+
+## Finished
+
+Layers 7 and 8 are done, plus v1's remaining features (avatars, times, unread, quick actions, expanded details and
+actions, sonar, cascade, ping, announcer). Styling stayed plain CSS on tokens rather than Tailwind utilities, so the
+component looks the same anywhere; `theme="shadcn"` follows a shadcn project's theme instead. See README.md.
+

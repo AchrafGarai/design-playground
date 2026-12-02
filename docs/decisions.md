@@ -455,3 +455,28 @@ plus packaging. (It said there were no tests: they live in `tests/browser/`, out
   Radix gives the panel `role="dialog"`; the section sets `role="region"` explicitly to win.
 - **Tested:** `tests/browser/notification-center-learn.test.tsx` covers open focus, arrows and wrapping, one at a
   time and `inert`, Escape (collapse, then close after the fade), dismiss, Clear all and the status.
+
+## 29. The rebuild, finished: reusable hooks, and an opt-in shadcn theme
+
+- **What:** the hand-built version (layers 1–7 of `ROADMAP.md`) brought to v1's feature set: avatars, relative times,
+  unread dots, quick actions, expanded details and actions, the bell's sonar and the opening cascade, the badge ping,
+  the live region, `store.update` / `markAllRead`, and the shadcn install. The user's own store, hooks and components
+  stay the base; v1 code was only ported where the rebuild had no equivalent.
+- **One concern per hook, each reusable alone:** `usePresence` (now also the expanded card's collapse), `useEntrance`
+  (placed → entered), `useUnread`, `useRise` (a key that changes when a number goes up: the ping), `useAnnouncer`,
+  `useNow`, next to the existing `useExit`, `useSwipe`, `useLineClamp`, `useRovingFocus`, `useControllableState`.
+  `useNotificationCenter` / `useNotification` only compose them.
+- **Themes:** the portfolio look stays the default everywhere. `theme="shadcn"` sets `data-nc-theme="shadcn"` on every
+  `data-nc` element, and one block in `tokens.css` maps each colour, the radius and the font to the host's shadcn
+  variables, so light and dark follow that project. Chosen over "read shadcn variables when present": a shadcn
+  project can still keep our look, and nothing changes silently when a variable happens to exist.
+- **No portal:** the panel renders next to the bell (as in v1), so it inherits the theme and stays inside the demo
+  container.
+- **Fixed on the way:** `usePresence` counted a child's bubbling `transitionend` (a hover fade) as the element's own
+  exit; it now checks the target. Reduced motion no longer sets `transition: none` (that made `usePresence` wait for
+  its timeout); the motion tokens shorten everything instead.
+- **Micro-interactions:** the avatar leans in (×1.04) while its card is hovered or open, a loaded image settles in from
+  0.92 over the initials, the unread dot pops on the move spring, and every control presses (`--nc-press-scale`).
+  All are 1 with reduced motion.
+- **Tested:** `tests/browser/notification-center.test.tsx` (badge and unread, arrows, Enter/Escape, Delete and focus,
+  quick action, Clear all and its announcement, a new arrival's ping, the shadcn mapping).
