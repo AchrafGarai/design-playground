@@ -11,8 +11,19 @@ import { useNotificationCenter } from "../hooks/use-notification-center";
 import type { Store } from "../store";
 import { NotificationCard } from "./notification";
 /** The root. Runs useNotificationCenter(store), shares it through the context, wraps everything in Popover.Root. */
-export function NotificationCenter({ store, children }: { store: Store; children: React.ReactNode }) {
-  const center = useNotificationCenter(store);
+export function NotificationCenter({
+  store,
+  expanded,
+  onExpandedChange,
+  children,
+}: {
+  store: Store;
+  /** The expanded card's id. Pass it to own the expansion; leave it out and the center owns it. */
+  expanded?: string | null;
+  onExpandedChange?: (id: string | null) => void;
+  children: React.ReactNode;
+}) {
+  const center = useNotificationCenter(store, { expanded, onExpandedChange });
 
   return (
     <CenterContext.Provider value={center}>
@@ -32,7 +43,12 @@ export function NotificationTrigger() {
   return (
     <Popover.Trigger data-nc="" data-nc-part="trigger" aria-label={`Notifications, ${center.items.length}`}>
       <BellIcon />
-      <span data-nc-part="badge">{center.items.length}</span>
+      {/* No badge at zero. Re-keyed on each arrival, so its ping (styles.css) plays once per new notification. */}
+      {center.items.length > 0 && (
+        <span key={center.ping} data-nc-part="badge" data-pinging={center.ping > 0 ? "" : undefined}>
+          {center.items.length}
+        </span>
+      )}
     </Popover.Trigger>
   );
 }

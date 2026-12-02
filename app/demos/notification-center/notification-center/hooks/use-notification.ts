@@ -2,10 +2,13 @@
 // Given an id, a card finds its own data in the center's list and gets a dismiss function for itself.
 // Later layers add expand/collapse, keyboard and labels here, so the card component stays display-only.
 
-import type { KeyboardEvent } from "react";
+import { type KeyboardEvent, useRef } from "react";
 import { useCenter } from "../context";
+import { composeRefs } from "../lib/merge-props";
 import type { Notification } from "../store";
+import { useExit } from "./use-exit";
 import type { CenterState } from "./use-notification-center";
+import { useSwipe } from "./use-swipe";
 
 export type NotificationState = {
   /** undefined when the notification is gone (just dismissed). */
@@ -21,14 +24,35 @@ export type NotificationState = {
 export function useNotification(id: string): NotificationState {
   const center = useCenter();
   const data = center.items.find((item) => item.id === id);
-  const dismiss = () => center.dismiss(id);
+  const cardRef = useRef<HTMLElement>(null);
+  const dismissInfo = center.dismissing.get(id);
+
+  // The X dismisses "via button", Delete/Backspace "via key": useExit reads it to pick how the card leaves.
+  const dismiss = () => center.dismiss(id, { via: "button" });
+  const swipe = useSwipe({
+    card: cardRef,
+    direction: "right",
+    disabled: !!dismissInfo,
+    // A swipe tells the exit it was a swipe and how fast, so the card keeps going from where it was let go.
+    onDismiss: (velocity) => center.dismiss(id, { via: "swipe", velocity }),
+  });
   const toggle = () => {
     if (canExpand) center.toggleExpanded(id);
   };
   const expanded = center.expandedId === id;
   const canExpand = data?.description !== undefined;
 
-  const itemProps = { ...center.roving.getItemProps(id) };
+  // The <li> needs both refs: roving focus finds it by id, and useExit animates it.
+  const rovingProps = center.roving.getItemProps(id);
+  const itemProps = { ...rovingProps, ref: composeRefs(cardRef, rovingProps.ref), ...swipe.handlers };
+
+  useExit({
+    card: cardRef,
+    info: dismissInfo,
+    direction: "right",
+    offset: swipe.offset,
+    onDone: () => center.finishDismiss(id),
+  });
 
   const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
     if (e.target !== e.currentTarget) return;
@@ -38,7 +62,7 @@ export function useNotification(id: string): NotificationState {
     }
     if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
-      dismiss();
+      center.dismiss(id, { via: "key" });
     }
   };
 

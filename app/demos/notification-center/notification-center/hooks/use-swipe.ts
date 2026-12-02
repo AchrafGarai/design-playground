@@ -90,8 +90,10 @@ export function useSwipe({ card, direction, disabled, onDismiss }: UseSwipeOptio
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
     unswallow.current?.();
     if (direction === "none" || disabledRef.current || e.button !== 0 || !e.isPrimary) return;
-    // Controls and fields inside the card never start a swipe (brief item 21).
-    if ((e.target as HTMLElement).closest("button, a, input, textarea, select, [contenteditable='true']")) return;
+    // Controls and fields inside the card never start a swipe (brief item 21). The title is the exception: it's a
+    // button but covers most of the card, and a swipe's release never counts as its click (swallowNextClick).
+    const control = "button:not([data-nc-part='summary']), a, input, textarea, select, [contenteditable='true']";
+    if ((e.target as HTMLElement).closest(control)) return;
     gesture.current = {
       pointerId: e.pointerId,
       x0: e.clientX,
