@@ -25,6 +25,7 @@ export type CenterState = {
   ping: number;
   dismissing: ReadonlyMap<string, DismissInfo>;
   finishDismiss: (id: string) => void;
+  dismissAll: () => void;
 };
 
 type Options = {
@@ -84,6 +85,20 @@ export function useNotificationCenter(store: Store, options: Options = {}): Cent
     setDismissing((prev) => new Map(prev).set(id, info));
   };
 
+  const dismissAll = () => {
+    panelRef.current?.focus();
+    setDismissing((prev) => {
+      const next = new Map(prev);
+      items.forEach((item, index) => {
+        next.set(item.id, {
+          order: index,
+          via: "all",
+        });
+      });
+      return next;
+    });
+  };
+
   const onEscapeKeyDown = (e: KeyboardEvent) => {
     if (expandedId !== null) {
       e.preventDefault();
@@ -116,5 +131,6 @@ export function useNotificationCenter(store: Store, options: Options = {}): Cent
     ping,
     dismissing,
     finishDismiss,
+    dismissAll,
   };
 }

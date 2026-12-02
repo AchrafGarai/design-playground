@@ -9,14 +9,19 @@ export function NotificationCard({ id }: { id: string }) {
   if (!card.data) return null;
   return (
     <li data-nc-part="notification" {...card.itemProps} onKeyDown={card.onKeyDown}>
-      <button type="button" data-nc-part="summary" aria-expanded={card.expanded} onClick={card.toggle}>
+      <button
+        type="button"
+        data-nc-part="summary"
+        aria-expanded={card.canExpand ? card.expanded : undefined}
+        onClick={card.toggle}
+      >
         {card.data.title}
       </button>
 
       <button type="button" data-nc-part="dismiss" onClick={card.dismiss} aria-label={card.labels.dismiss}>
         <XIcon />
       </button>
-      {card.data.description && (
+      {card.canExpand && (
         <button
           type="button"
           data-nc-part="toggle"
@@ -28,7 +33,11 @@ export function NotificationCard({ id }: { id: string }) {
         </button>
       )}
 
-      {card.expanded && <p data-nc-part="description">{card.data.description}</p>}
+      {card.data.description && (
+        <p data-nc-part="description" ref={card.setDescriptionEl}>
+          {card.data.description}
+        </p>
+      )}
     </li>
   );
 }

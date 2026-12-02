@@ -4,6 +4,7 @@ import "./notification-center/styles.css";
 import { CheckIcon, ReplyIcon, RetryIcon } from "./demo-icons";
 import {
   NotificationCenter,
+  NotificationClearAll,
   NotificationList,
   NotificationPanel,
   NotificationTrigger,
@@ -36,6 +37,7 @@ export default function Demo() {
           <NotificationPanel>
             <h2>Notifications</h2>
             <NotificationList />
+            <NotificationClearAll />
           </NotificationPanel>
         </NotificationCenter>
       </div>

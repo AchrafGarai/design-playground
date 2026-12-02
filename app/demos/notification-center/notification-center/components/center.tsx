@@ -92,3 +92,14 @@ export function NotificationList() {
 export function NotificationEmpty() {
   return <p data-nc-part="empty">You're All Cought Up</p>;
 }
+
+export function NotificationClearAll() {
+  const center = useCenter();
+  // Nothing to clear: no button (it sits under the empty state otherwise).
+  if (center.items.length === 0) return null;
+  return (
+    <button type="button" data-nc-part="clear-all" onClick={center.dismissAll}>
+      Clear all
+    </button>
+  );
+}

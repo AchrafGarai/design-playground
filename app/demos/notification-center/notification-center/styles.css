@@ -156,6 +156,28 @@
   white-space: nowrap;
 }
 
+/* Clear all: a quiet text button under the list, right-aligned. The negative margin lines its text up with the
+ * heading's edge while keeping the padded hit area (v1). */
+[data-nc] [data-nc-part="clear-all"] {
+  appearance: none;
+  align-self: flex-end;
+  margin-inline-end: calc(var(--nc-header-pad-inline) - var(--nc-section-gap));
+  padding: var(--nc-content-gap) var(--nc-section-gap);
+  border: 0;
+  border-radius: var(--nc-radius-action);
+  background: none;
+  color: var(--nc-title);
+  font: inherit;
+  font-size: var(--nc-meta-size);
+  font-weight: var(--nc-action-weight);
+  cursor: pointer;
+  transition: background-color var(--nc-hover-duration) var(--nc-hover-easing);
+}
+
+[data-nc] [data-nc-part="clear-all"]:hover {
+  background: var(--nc-surface-hover);
+}
+
 /* ── List + cards ─────────────────────────────────────────────────────── */
 [data-nc] [data-nc-part="list"] {
   display: flex;
@@ -219,6 +241,28 @@
   color: var(--nc-fg);
   font-size: var(--nc-body-size);
   font-weight: normal;
+  /* Collapsed: one line with an ellipsis (v1). useLineClamp measures the cut and writes the full height to --nc-full. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  max-block-size: calc(var(--nc-body-size) * var(--nc-line-height));
+  overflow: hidden;
+  /* Collapsing: the height closes on the expand spring, and the clamp (display) only comes back once it has. */
+  transition:
+    max-block-size var(--nc-expand-duration) var(--nc-expand-easing),
+    display 0s linear var(--nc-expand-duration),
+    -webkit-line-clamp 0s linear var(--nc-expand-duration);
+  transition-behavior: allow-discrete;
+}
+
+/* Expanded: no clamp, and the height opens to the measured full height on the same spring. */
+[data-nc]
+  [data-nc-part="notification"]:has([data-nc-part="summary"][aria-expanded="true"])
+  [data-nc-part="description"] {
+  display: block;
+  -webkit-line-clamp: none;
+  max-block-size: var(--nc-full, none);
+  transition: max-block-size var(--nc-expand-duration) var(--nc-expand-easing);
 }
 
 /* The chevron and the X: small icon buttons on the right, chevron first. Hidden until the card is hovered or
@@ -298,7 +342,8 @@
   [data-nc][data-nc-part="panel"],
   [data-nc] [data-nc-part="dismiss"],
   [data-nc] [data-nc-part="toggle"],
-  [data-nc] [data-nc-part="summary"]
+  [data-nc] [data-nc-part="summary"],
+  [data-nc] [data-nc-part="clear-all"]
 ):focus-visible {
   outline: var(--nc-focus-width) solid var(--nc-accent);
   outline-offset: var(--nc-focus-offset);
@@ -346,6 +391,20 @@
   pointer-events: none;
   opacity: 0;
   translate: 24px 0;
+  /* Clear all cascades: each card's slide and fade wait for its place in line (useExit sets --nc-exit-order).
+   * Only those two are delayed. useExit already starts the height close after the same stagger, and delaying it
+   * here too made the later cards wait twice. Hover colours stay instant. */
+  --nc-exit-delay: calc(var(--nc-exit-order, 0) * var(--nc-stagger));
+  transition:
+    background-color var(--nc-hover-duration) var(--nc-hover-easing),
+    border-color var(--nc-hover-duration) var(--nc-hover-easing),
+    translate var(--nc-leave-duration, var(--nc-exit-duration)) var(--nc-leave-easing, var(--nc-exit-easing))
+    var(--nc-exit-delay),
+    opacity var(--nc-exit-duration) var(--nc-exit-easing) var(--nc-exit-delay),
+    block-size var(--nc-exit-duration) var(--nc-exit-easing),
+    padding var(--nc-exit-duration) var(--nc-exit-easing),
+    border-block-width var(--nc-exit-duration) var(--nc-exit-easing),
+    margin var(--nc-exit-duration) var(--nc-exit-easing);
 }
 
 /* Stage two: the height closes, and the gap below it too. */
@@ -360,4 +419,12 @@
   [data-nc] [data-nc-part="notification"] {
     transition: none;
   }
+}
+
+[data-nc] [data-nc-part="description"][data-clamped] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
 }

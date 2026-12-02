@@ -2,11 +2,12 @@
 // Given an id, a card finds its own data in the center's list and gets a dismiss function for itself.
 // Later layers add expand/collapse, keyboard and labels here, so the card component stays display-only.
 
-import { type KeyboardEvent, useRef } from "react";
+import { type KeyboardEvent, useRef, useState } from "react";
 import { useCenter } from "../context";
 import { composeRefs } from "../lib/merge-props";
 import type { Notification } from "../store";
 import { useExit } from "./use-exit";
+import { useLineClamp } from "./use-line-clamp";
 import type { CenterState } from "./use-notification-center";
 import { useSwipe } from "./use-swipe";
 
@@ -19,6 +20,9 @@ export type NotificationState = {
   itemProps: ReturnType<CenterState["roving"]["getItemProps"]>;
   onKeyDown: (e: KeyboardEvent<HTMLElement>) => void;
   labels: { dismiss: string; expand: string };
+  setDescriptionEl: (el: HTMLElement | null) => void;
+  /** The description is cut off, so the card can expand (and shows its chevron). */
+  canExpand: boolean;
 };
 
 export function useNotification(id: string): NotificationState {
@@ -26,6 +30,7 @@ export function useNotification(id: string): NotificationState {
   const data = center.items.find((item) => item.id === id);
   const cardRef = useRef<HTMLElement>(null);
   const dismissInfo = center.dismissing.get(id);
+  const [descriptionEl, setDescriptionEl] = useState<HTMLElement | null>(null);
 
   // The X dismisses "via button", Delete/Backspace "via key": useExit reads it to pick how the card leaves.
   const dismiss = () => center.dismiss(id, { via: "button" });
@@ -40,7 +45,10 @@ export function useNotification(id: string): NotificationState {
     if (canExpand) center.toggleExpanded(id);
   };
   const expanded = center.expandedId === id;
-  const canExpand = data?.description !== undefined;
+  // useLineClamp looks for the clamped parts *inside* the element it's given, so it gets the card (the
+  // description's parent), not the description itself.
+  const truncated = useLineClamp(descriptionEl?.parentElement ?? null, !expanded);
+  const canExpand = truncated;
 
   // The <li> needs both refs: roving focus finds it by id, and useExit animates it.
   const rovingProps = center.roving.getItemProps(id);
@@ -72,5 +80,5 @@ export function useNotification(id: string): NotificationState {
     expand: `Show more: ${title}`,
   };
 
-  return { data, dismiss, toggle, expanded, itemProps, onKeyDown, labels };
+  return { data, dismiss, toggle, expanded, itemProps, onKeyDown, labels, setDescriptionEl, canExpand };
 }
