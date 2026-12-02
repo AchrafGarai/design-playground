@@ -35,3 +35,9 @@ Every decision made while building the ribbon, with the alternatives and the rea
 **Starting values**: height 0.9, scale 0.25, speed 0.12, detail 0.35. Slow and broad, aimed at "calm underwater".
 
 **Pending**: how organic (where it sits between alive and seasick).
+
+## Ember palette
+
+**Trigger**: Achraf: wants better colour, maybe not two-tone, maybe orange to red.
+
+**Decision**: `PALETTES.ember` is active: one warm family in Tailwind colours. Front amber-300 → orange-500 → red-600; back orange-300 → red-500 → rose-700, the same story a step deeper, so folds read as a deeper shade instead of a second colour family. Warm hues sit next to each other on the colour wheel, so the OKLab blend never passes through grey (unlike orange to blue). The other palettes stay in `PALETTES`.

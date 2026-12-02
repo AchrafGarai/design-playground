@@ -35,6 +35,11 @@ export function useRovingFocus(ids: string[]) {
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         move(-1);
+      } else if (e.key === "Home" || e.key === "End") {
+        const target = e.key === "Home" ? ids[0] : ids[ids.length - 1];
+        if (!target) return;
+        e.preventDefault();
+        focus(target);
       }
     },
   });

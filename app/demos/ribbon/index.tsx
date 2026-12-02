@@ -69,10 +69,10 @@ function StaticRibbon() {
     <svg viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true">
       <defs>
         <linearGradient id="ribbon-still" x1="0" x2="1">
-          <stop offset="0" stopColor="#aebcff" />
-          <stop offset="0.45" stopColor="#8a5cff" />
-          <stop offset="0.75" stopColor="#f26bd0" />
-          <stop offset="1" stopColor="#ff8a2b" />
+          <stop offset="0" stopColor="#fcd34d" />
+          <stop offset="0.45" stopColor="#f97316" />
+          <stop offset="0.75" stopColor="#ef4444" />
+          <stop offset="1" stopColor="#be123c" />
         </linearGradient>
       </defs>
       <path
@@ -119,7 +119,7 @@ export default function Demo() {
       <div
         className="absolute inset-0"
         role="img"
-        aria-label="A huge, twisted sheet of cloth in lavender, violet, pink and orange, rippling slowly"
+        aria-label="A huge, twisted sheet of cloth in amber, orange and red, rippling slowly"
       >
         {supported === false && <StaticRibbon />}
         {supported && (

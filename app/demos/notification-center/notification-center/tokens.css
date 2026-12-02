@@ -1,7 +1,8 @@
 /*
  * Notification center tokens. The ONLY place raw values live for this component.
  * Scoped to the component root ([data-nc]), never the document root (docs/decisions.md §3).
- * One theme (portfolio), light and dark. Dark: a .dark ancestor (or .dark on the root).
+ * Two themes: "portfolio" (the default), light and dark, and an opt-in "shadcn" one that follows a shadcn/ui
+ * project's own theme. Dark: a .dark ancestor (or .dark on the root).
  * To retheme, override these custom properties on [data-nc] or any ancestor.
  */
 
@@ -157,6 +158,8 @@
   /* motion: distances */
   --nc-enter-distance: 1.125rem; /* cards come out of the bell from this far (subtle: −25%) */
   --nc-press-scale: 0.97;
+  --nc-avatar-hover-scale: 1.04; /* the avatar leans in while its card is hovered or open */
+  --nc-avatar-load-scale: 0.92; /* a loaded image settles in from slightly smaller */
   --nc-open-scale: 0.96; /* the panel grows from 96% out of the bell */
   --nc-sonar-scale: 2.2; /* the ring grows to 2.2× the bell (was 2.6, −25% travel) */
   --nc-sonar-opacity: 0.75; /* the ring starts at 75%, not full strength */
@@ -218,11 +221,39 @@
   --nc-shadow: 0 1px 2px rgb(0 0 0 / 0.2), 0 2px 6px -2px rgb(0 0 0 / 0.25);
 }
 
+/* ── Theme: "shadcn" (opt-in) ─────────────────────────────────────────────────────────────
+ * For a shadcn/ui project: <NotificationCenter theme="shadcn">. Every colour, the radius and the font come from
+ * that project's own theme variables (--popover, --border, --ring…), so it matches it, light and dark (shadcn's
+ * .dark class switches the variables; nothing here needs a dark block). Sizes and motion stay ours.
+ * After the dark block on purpose: same specificity, so this one wins in dark mode too. */
+[data-nc][data-nc-theme="shadcn"] {
+  --nc-surface: var(--popover);
+  --nc-surface-hover: var(--accent);
+  --nc-panel: var(--popover);
+  --nc-badge: var(--primary);
+  --nc-badge-fg: var(--primary-foreground);
+  --nc-sonar: color-mix(in oklab, var(--primary) 26%, transparent);
+  --nc-title: var(--popover-foreground);
+  --nc-fg: color-mix(in oklab, var(--popover-foreground) 78%, var(--popover));
+  --nc-meta: var(--muted-foreground);
+  --nc-line: var(--border);
+  --nc-line-strong: var(--input);
+  --nc-accent: var(--ring);
+  --nc-action: var(--primary);
+  --nc-action-fg: var(--primary-foreground);
+  --nc-danger: var(--destructive);
+  --nc-font: inherit;
+  --nc-radius-panel: calc(var(--radius) + 4px);
+  --nc-radius-action: calc(var(--radius) - 2px);
+}
+
 /* ── Reduced motion: a quieter version, not off. Fades stay, travel and overshoot go. ── */
 @media (prefers-reduced-motion: reduce) {
   [data-nc] {
     --nc-enter-distance: 0px;
     --nc-press-scale: 1;
+    --nc-avatar-hover-scale: 1;
+    --nc-avatar-load-scale: 1;
     --nc-open-scale: 1;
     /* the roles collapse to short ease-out fades; the aliases follow */
     --nc-move-duration: var(--nc-duration-fast);

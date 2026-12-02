@@ -1,7 +1,10 @@
-/* THE LOOK (layer 1)
- * Plain CSS keyed on data-nc-part, matching the previous version (archive/notification-center-v1).
- * Every value is a token from tokens.css; dark mode comes from the tokens. The bell and the panel carry data-nc,
- * so the tokens reach everything inside them. No motion yet beyond hover colour fades: open/close is layer 3.
+/* THE LOOK
+ * Plain CSS keyed on data-nc-part and the parts' data-* state, matching v1 (archive/notification-center-v1).
+ * Every value is a token from tokens.css; light, dark and the opt-in shadcn theme all come from the tokens. The bell,
+ * the panel and the live region carry data-nc, so the tokens reach everything inside them.
+ * Motion: CSS transitions (they retarget when interrupted) for anything the user can reverse; keyframes only for the
+ * two one-shot ambient effects (sonar ring, badge ping). Reduced motion is handled by the tokens (short fades, no
+ * travel), not by turning transitions off, so nothing that waits for a transition to end ever hangs.
  */
 
 /* ── Bell ─────────────────────────────────────────────────────────────── */
@@ -9,6 +12,7 @@
 [data-nc][data-nc-part="trigger"] {
   appearance: none;
   position: relative;
+  isolation: isolate;
   display: inline-grid;
   place-items: center;
   inline-size: var(--nc-trigger-size);
@@ -19,7 +23,9 @@
   background: transparent;
   color: var(--nc-title);
   cursor: pointer;
-  transition: background-color var(--nc-hover-duration) var(--nc-hover-easing);
+  transition:
+    background-color var(--nc-hover-duration) var(--nc-hover-easing),
+    scale var(--nc-press-duration) var(--nc-press-easing);
 }
 
 [data-nc][data-nc-part="trigger"]:hover,
@@ -27,9 +33,29 @@
   background: var(--nc-surface-hover);
 }
 
+[data-nc][data-nc-part="trigger"]:active {
+  scale: var(--nc-press-scale);
+}
+
 [data-nc][data-nc-part="trigger"] > svg {
   inline-size: var(--nc-trigger-icon-size);
   block-size: var(--nc-trigger-icon-size);
+}
+
+/* Sonar: one ring leaves the bell each time the panel opens. */
+[data-nc][data-nc-part="trigger"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--nc-radius-round);
+  box-shadow: 0 0 0 var(--nc-sonar-width) var(--nc-sonar);
+  opacity: 0;
+  pointer-events: none;
+}
+
+[data-nc][data-nc-part="trigger"][data-state="open"]::after {
+  animation: nc-sonar var(--nc-sonar-duration) var(--nc-sonar-easing);
 }
 
 [data-nc] [data-nc-part="badge"] {
@@ -51,10 +77,11 @@
   font-weight: var(--nc-title-weight);
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  /* It grows in from nothing the first time something is unread (the @starting-style at the end). */
+  transition: scale var(--nc-move-duration) var(--nc-move-easing);
 }
 
-/* The ping: a ring leaves the badge when a notification arrives (v1's sonar). One-shot, so keyframes, not a
- * transition. Reduced motion: the tokens make it fade in place instead of travelling. */
+/* The ping: a ring leaves the badge when an unread notification arrives. Re-keyed per arrival, so it replays. */
 [data-nc] [data-nc-part="badge"]::after {
   content: "";
   position: absolute;
@@ -66,23 +93,7 @@
 }
 
 [data-nc] [data-nc-part="badge"][data-pinging]::after {
-  animation: nc-sonar var(--nc-sonar-duration) var(--nc-sonar-easing);
-}
-
-/* The ring fades in as it leaves instead of starting at full strength: a solid ring flush with the badge reads as
- * the badge itself jumping 4px wider for a frame (the flicker). Scale runs the whole way on one curve. */
-@keyframes nc-sonar {
-  0% {
-    opacity: 0;
-    scale: 1;
-  }
-  20% {
-    opacity: var(--nc-sonar-opacity);
-  }
-  100% {
-    opacity: 0;
-    scale: var(--nc-sonar-scale);
-  }
+  animation: nc-ping var(--nc-sonar-duration) var(--nc-sonar-easing);
 }
 
 /* ── Panel ────────────────────────────────────────────────────────────── */
@@ -93,7 +104,6 @@
   gap: var(--nc-gap);
   inline-size: min(var(--nc-width), calc(100vw - var(--nc-collision-padding) * 2));
   max-block-size: min(var(--nc-panel-max-height), var(--radix-popover-content-available-height));
-  margin-block-start: var(--nc-panel-offset);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--nc-panel-pad);
@@ -105,29 +115,45 @@
   color: var(--nc-fg);
   font-family: var(--nc-font);
   line-height: var(--nc-line-height);
+  /* Opens from the bell: a fade (fade role) and a small scale (open spring), from where Radix anchored it. */
+  transform-origin: var(--radix-popover-content-transform-origin);
+  transition:
+    opacity var(--nc-open-fade-duration) var(--nc-fade-easing),
+    scale var(--nc-open-duration) var(--nc-open-easing);
 }
 
-/* Layer 3: the panel fades instead of vanishing. Opacity only; reduced motion keeps a short fade (tokens.css).
- * Fade-in: @starting-style gives the first frame after the panel appears, so it transitions from 0 to 1.
- * Fade-out: Radix sets data-state="closed". You only see it once usePresence keeps the panel mounted (steps 2-3);
- * until then Radix removes the panel the moment it closes. */
-[data-nc][data-nc-part="panel"] {
-  transition: opacity var(--nc-open-fade-duration) var(--nc-fade-easing);
-
-  @starting-style {
-    opacity: 0;
+/* Arrow keys scroll an off-screen card into view; smoothly, unless the user asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-nc][data-nc-part="panel"] {
+    scroll-behavior: smooth;
   }
 }
 
+[data-nc][data-nc-part="panel"][data-side="bottom"] {
+  margin-block-start: var(--nc-panel-offset);
+}
+
+[data-nc][data-nc-part="panel"][data-side="top"] {
+  margin-block-end: var(--nc-panel-offset);
+}
+
+/* Closing: the same roles in reverse. usePresence keeps it mounted until the fade has ended. */
 [data-nc][data-nc-part="panel"][data-state="closed"] {
   opacity: 0;
+  scale: var(--nc-open-scale);
   pointer-events: none; /* no clicks on a panel that's on its way out */
 }
 
-/* The "Notifications" heading (it's in the demo page, so it's reached through the panel). */
-[data-nc][data-nc-part="panel"] h2 {
-  margin: 0;
+/* The "Notifications" heading row (the demo page builds it). */
+[data-nc] [data-nc-part="header"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: var(--nc-header-pad-block) var(--nc-header-pad-inline);
+}
+
+[data-nc] [data-nc-part="header"] h2 {
+  margin: 0;
   color: var(--nc-title);
   font-size: var(--nc-title-size);
   font-weight: var(--nc-title-weight);
@@ -140,20 +166,6 @@
   color: var(--nc-fg);
   font-size: var(--nc-body-size);
   text-align: center;
-}
-
-/* The live region next to the provider: read by screen readers, never seen. Off the layout so it can't push the
- * bell around. */
-[data-nc][data-nc-part="announcer"] {
-  position: absolute;
-  inline-size: var(--nc-visually-hidden-size);
-  block-size: var(--nc-visually-hidden-size);
-  margin: calc(var(--nc-visually-hidden-size) * -1);
-  padding: 0;
-  border: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Clear all: a quiet text button under the list, right-aligned. The negative margin lines its text up with the
@@ -171,11 +183,31 @@
   font-size: var(--nc-meta-size);
   font-weight: var(--nc-action-weight);
   cursor: pointer;
-  transition: background-color var(--nc-hover-duration) var(--nc-hover-easing);
+  transition:
+    background-color var(--nc-hover-duration) var(--nc-hover-easing),
+    scale var(--nc-press-duration) var(--nc-press-easing);
 }
 
 [data-nc] [data-nc-part="clear-all"]:hover {
   background: var(--nc-surface-hover);
+}
+
+[data-nc] [data-nc-part="clear-all"]:active {
+  scale: var(--nc-press-scale);
+}
+
+/* Screen-reader only: the live region next to the provider, and the panel's keyboard hint. Off the layout. */
+[data-nc][data-nc-part="announcer"],
+[data-nc] [data-nc-part="hint"] {
+  position: absolute;
+  inline-size: var(--nc-visually-hidden-size);
+  block-size: var(--nc-visually-hidden-size);
+  margin: calc(var(--nc-visually-hidden-size) * -1);
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ── List + cards ─────────────────────────────────────────────────────── */
@@ -188,66 +220,197 @@
   list-style: none;
 }
 
-/* Flat until hovered, then a fill and a hairline border.
- * A grid: the title (plain text, so an anonymous grid item) takes the first column, the chevron and the X sit on
- * the right of the first row, and the description spans the full width below. */
+/* Avatar on the left, everything else in the body. Flat on the panel until hovered. */
 [data-nc] [data-nc-part="notification"] {
+  --nc-delay: 0ms;
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  align-items: center;
-  column-gap: var(--nc-content-gap);
-  row-gap: var(--nc-content-gap);
+  grid-template-columns: var(--nc-avatar-size) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--nc-section-gap);
   padding: var(--nc-pad);
   border: var(--nc-border-width) solid transparent;
   border-radius: var(--nc-radius);
   background: transparent;
   box-shadow: var(--nc-card-shadow);
-  color: var(--nc-title);
-  font-size: var(--nc-title-size);
-  font-weight: var(--nc-title-weight);
-  line-height: var(--nc-line-height);
-  overflow-wrap: anywhere;
+  outline: none;
+  touch-action: pan-y; /* a sideways drag belongs to the card (swipe); vertical ones still scroll the panel */
   transition:
+    opacity var(--nc-fade-duration) var(--nc-fade-easing) var(--nc-delay),
+    translate var(--nc-enter-duration) var(--nc-enter-easing) var(--nc-delay),
     background-color var(--nc-hover-duration) var(--nc-hover-easing),
     border-color var(--nc-hover-duration) var(--nc-hover-easing);
 }
 
-[data-nc] [data-nc-part="notification"]:hover {
+/* A fill and hairline appear on hover, or while expanded (so the open card reads as one unit). */
+[data-nc] [data-nc-part="notification"]:hover,
+[data-nc] [data-nc-part="notification"][data-state="expanded"] {
   border-color: var(--nc-line);
   background: var(--nc-surface-hover);
 }
 
-/* The title: a button, so it reads as text and only shows it's clickable through the cursor and focus ring. */
-[data-nc] [data-nc-part="summary"] {
-  all: unset;
-  grid-column: 1;
-  grid-row: 1;
-  min-inline-size: 0;
-  border-radius: var(--nc-radius-action);
-  color: var(--nc-title);
-  font-size: var(--nc-title-size);
-  font-weight: var(--nc-title-weight);
-  line-height: var(--nc-line-height);
-  text-align: start;
-  overflow-wrap: anywhere;
+/* The card is the keyboard stop (roving focus): a ring only when it's reached by keyboard. */
+[data-nc] [data-nc-part="notification"]:focus-visible {
+  outline: var(--nc-focus-width) solid var(--nc-accent);
+  outline-offset: calc(var(--nc-focus-width) * -1);
+}
+
+/* Clicking anywhere on an expandable card expands it. */
+[data-nc] [data-nc-part="notification"][data-expandable] {
   cursor: pointer;
 }
 
-/* The expanded description: body text, full width, under the title. */
-[data-nc] [data-nc-part="description"] {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  margin: 0;
-  color: var(--nc-fg);
-  font-size: var(--nc-body-size);
-  font-weight: normal;
-  /* Collapsed: one line with an ellipsis (v1). useLineClamp measures the cut and writes the full height to --nc-full. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  max-block-size: calc(var(--nc-body-size) * var(--nc-line-height));
+/* Unread: a dot in the left gutter, level with the avatar's centre. It pops in on the move spring. */
+[data-nc] [data-nc-part="notification"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: calc(var(--nc-pad) + var(--nc-avatar-size) / 2 - var(--nc-dot-size) / 2);
+  inset-inline-start: calc(var(--nc-pad) / 2 - var(--nc-dot-size) / 2);
+  inline-size: var(--nc-dot-size);
+  block-size: var(--nc-dot-size);
+  border-radius: var(--nc-radius-round);
+  background: var(--nc-badge);
+  opacity: 0;
+  scale: 0;
+  transition:
+    opacity var(--nc-fade-duration) var(--nc-fade-easing),
+    scale var(--nc-move-duration) var(--nc-move-easing);
+}
+
+[data-nc] [data-nc-part="notification"][data-unread]::before {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ── Swipe and exit (decisions §22, §23) ───────────────────────────────── */
+/* While held, the card follows the pointer 1:1: no transition, and no text selection while dragging. */
+[data-nc] [data-nc-part="notification"][data-swiping] {
+  transition: none;
+  user-select: none;
+  cursor: grabbing;
+}
+
+/* Stage one: slide out and fade. Clear all cascades: each card's slide and fade wait for its place in line
+ * (useExit sets --nc-exit-order). Only those two are delayed: useExit already starts the height close after the same
+ * stagger, and hover colours stay instant. */
+[data-nc] [data-nc-part="notification"][data-exit] {
+  --nc-exit-dir: 1;
+  --nc-exit-delay: calc(var(--nc-exit-order, 0) * var(--nc-stagger));
+  pointer-events: none;
+  opacity: 0;
+  translate: calc(var(--nc-exit-dir) * var(--nc-enter-distance)) 0;
+  transition:
+    background-color var(--nc-hover-duration) var(--nc-hover-easing),
+    border-color var(--nc-hover-duration) var(--nc-hover-easing),
+    translate var(--nc-leave-duration, var(--nc-exit-duration)) var(--nc-leave-easing, var(--nc-exit-easing))
+    var(--nc-exit-delay),
+    opacity var(--nc-exit-duration) var(--nc-exit-easing) var(--nc-exit-delay),
+    block-size var(--nc-reflow-duration) var(--nc-reflow-easing),
+    padding var(--nc-reflow-duration) var(--nc-reflow-easing),
+    border-block-width var(--nc-reflow-duration) var(--nc-reflow-easing),
+    margin var(--nc-reflow-duration) var(--nc-reflow-easing);
+}
+
+[data-nc] [data-nc-part="notification"][data-swipe-direction="left"][data-exit] {
+  --nc-exit-dir: -1;
+}
+
+/* Stage two: the height (pinned inline, then 0), padding, border and the list gap close, so the cards below glide
+ * up. The border too: the transparent hairline would otherwise leave 2px behind. */
+[data-nc] [data-nc-part="notification"][data-exit="closing"] {
   overflow: hidden;
-  /* Collapsing: the height closes on the expand spring, and the clamp (display) only comes back once it has. */
+  padding-block: 0;
+  border-block-width: 0;
+  margin-block-end: calc(var(--nc-gap) * -1);
+}
+
+/* ── Opening cascade ───────────────────────────────────────────────────── */
+/* Cards ripple out of the bell one after another when the panel opens (useEntrance: placed → entered). */
+[data-nc][data-nc-part="panel"][data-sonar]:not([data-entered]) [data-nc-part="notification"] {
+  --nc-delay: calc(var(--nc-index, 0) * var(--nc-cascade-stagger));
+}
+
+/* Opened upwards (no room below the bell): the card nearest the bell is the last one, so the ripple runs in reverse. */
+[data-nc][data-nc-part="panel"][data-sonar][data-side="top"]:not([data-entered]) [data-nc-part="notification"] {
+  --nc-delay: calc((var(--nc-count, 1) - 1 - var(--nc-index, 0)) * var(--nc-cascade-stagger));
+}
+
+/* Until Radix has placed (and maybe flipped) the panel, cards wait hidden with no transition; data-placed then
+ * starts the cascade. Cards that arrive later, with the panel already placed, enter through @starting-style. */
+[data-nc][data-nc-part="panel"]:not([data-placed]) [data-nc-part="notification"] {
+  opacity: 0;
+  translate: 0 calc(var(--nc-enter-distance) * -1);
+  transition: none;
+}
+
+[data-nc][data-nc-part="panel"][data-side="top"]:not([data-placed]) [data-nc-part="notification"] {
+  translate: 0 var(--nc-enter-distance);
+}
+
+/* ── Avatar ───────────────────────────────────────────────────────────── */
+[data-nc] [data-nc-part="avatar"] {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: var(--nc-avatar-size);
+  block-size: var(--nc-avatar-size);
+  overflow: hidden;
+  border-radius: var(--nc-radius-avatar);
+  background: var(--nc-surface-hover);
+  color: var(--nc-title);
+  font-size: var(--nc-meta-size);
+  font-weight: var(--nc-title-weight);
+  /* Micro-interaction: the avatar leans in a touch while its card is hovered or open (move spring). */
+  transition: scale var(--nc-move-duration) var(--nc-move-easing);
+}
+
+[data-nc] [data-nc-part="notification"]:is(:hover, [data-state="expanded"]) [data-nc-part="avatar"] {
+  scale: var(--nc-avatar-hover-scale);
+}
+
+/* Stacked in one cell: the image fades in over the initials once it has loaded (Radix mounts it only then), so a
+ * slow image never flashes blank and a broken one simply never appears. */
+[data-nc] [data-nc-part="avatar"] > * {
+  grid-area: 1 / 1;
+}
+
+[data-nc] [data-nc-part="avatar"] img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  transition:
+    opacity var(--nc-fade-duration) var(--nc-fade-easing),
+    scale var(--nc-move-duration) var(--nc-move-easing);
+}
+
+/* ── Body: heading (title + time), description, side controls, expanded ── */
+[data-nc] [data-nc-part="body"] {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+[data-nc] [data-nc-part="summary"] {
+  display: grid;
+  gap: var(--nc-content-gap);
+}
+
+[data-nc] [data-nc-part="heading"] {
+  display: flex;
+  min-inline-size: 0;
+  align-items: baseline;
+  gap: var(--nc-content-gap) var(--nc-section-gap);
+}
+
+/* Title (2 lines) and description (1 line) clamp with an ellipsis while collapsed. useLineClamp measures the cut and
+ * writes the full height to --nc-full, so expanding opens on the expand spring instead of jumping by whole lines.
+ * Collapsing: the height closes first, and the clamp (display) only comes back once it has. */
+[data-nc] :is([data-nc-part="title"], [data-nc-part="description"]) {
+  display: -webkit-box;
+  min-inline-size: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
   transition:
     max-block-size var(--nc-expand-duration) var(--nc-expand-easing),
     display 0s linear var(--nc-expand-duration),
@@ -255,29 +418,62 @@
   transition-behavior: allow-discrete;
 }
 
-/* Expanded: no clamp, and the height opens to the measured full height on the same spring. */
-[data-nc]
-  [data-nc-part="notification"]:has([data-nc-part="summary"][aria-expanded="true"])
-  [data-nc-part="description"] {
+[data-nc] [data-nc-part="title"] {
+  -webkit-line-clamp: 2;
+  max-block-size: calc(2em * var(--nc-line-height));
+  color: var(--nc-title);
+  font-size: var(--nc-title-size);
+  font-weight: var(--nc-title-weight);
+}
+
+[data-nc] [data-nc-part="description"] {
+  -webkit-line-clamp: 1;
+  max-block-size: calc(1em * var(--nc-line-height));
+  color: var(--nc-fg);
+  font-size: var(--nc-body-size);
+}
+
+[data-nc] [data-state="expanded"] :is([data-nc-part="title"], [data-nc-part="description"]) {
   display: block;
   -webkit-line-clamp: none;
   max-block-size: var(--nc-full, none);
   transition: max-block-size var(--nc-expand-duration) var(--nc-expand-easing);
 }
 
-/* The chevron and the X: small icon buttons on the right, chevron first. Hidden until the card is hovered or
- * holds focus. */
-[data-nc] [data-nc-part="toggle"] {
-  grid-column: 2;
-  grid-row: 1;
+/* At rest the corner shows the time; on hover/focus (or while expanded) the controls group takes its place. */
+[data-nc] [data-nc-part="time"] {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--nc-meta);
+  font-size: var(--nc-meta-size);
+  white-space: nowrap;
+  transition: opacity var(--nc-hover-duration) var(--nc-hover-easing);
 }
 
-[data-nc] [data-nc-part="dismiss"] {
-  grid-column: 3;
-  grid-row: 1;
+[data-nc]
+  [data-nc-part="notification"]:is(:hover, :focus-within, [data-state="expanded"]):has([data-nc-part="side"] > *)
+  [data-nc-part="time"] {
+  opacity: 0;
 }
 
-[data-nc] :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) {
+/* One controls group in the top-right corner: [quick action][chevron], identical boxes, centred on the title's first
+ * line. It replaces the time instead of overlapping it, so nothing collides. */
+[data-nc] [data-nc-part="side"] {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--nc-pad) + (var(--nc-title-size) * var(--nc-line-height) - var(--nc-dismiss-size)) / 2);
+  inset-inline-end: var(--nc-pad);
+  display: flex;
+  align-items: center;
+  gap: var(--nc-content-gap);
+  pointer-events: none;
+}
+
+[data-nc] [data-nc-part="notification"]:focus-within [data-nc-part="side"] > * {
+  pointer-events: auto;
+}
+
+[data-nc] :is([data-nc-part="quick-action"], [data-nc-part="toggle"], [data-nc-part="dismiss"]) {
   appearance: none;
   display: grid;
   place-items: center;
@@ -291,45 +487,165 @@
   cursor: pointer;
   opacity: 0;
   transition:
+    opacity var(--nc-hover-duration) var(--nc-hover-easing),
     color var(--nc-hover-duration) var(--nc-hover-easing),
-    background-color var(--nc-hover-duration) var(--nc-hover-easing);
+    background-color var(--nc-hover-duration) var(--nc-hover-easing),
+    scale var(--nc-press-duration) var(--nc-press-easing);
 }
 
-[data-nc] :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) > svg {
+[data-nc] :is([data-nc-part="quick-action"], [data-nc-part="toggle"], [data-nc-part="dismiss"]) > svg {
   inline-size: var(--nc-glyph-size);
   block-size: var(--nc-glyph-size);
 }
 
-[data-nc] :is([data-nc-part="toggle"], [data-nc-part="dismiss"]):hover {
-  background: var(--nc-panel);
-  color: var(--nc-title);
-}
-
-/* Expanded: the chevron points up and stays visible. */
-[data-nc] [data-nc-part="toggle"][aria-expanded="true"] {
-  opacity: 1;
-}
-
-[data-nc] [data-nc-part="toggle"][aria-expanded="true"] > svg {
-  rotate: 180deg;
-}
-
-[data-nc] [data-nc-part="notification"]:focus-within :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) {
+/* Revealed while the card is hovered or holds focus. */
+[data-nc]
+  [data-nc-part="notification"]:focus-within
+  :is([data-nc-part="quick-action"], [data-nc-part="toggle"], [data-nc-part="dismiss"]) {
   opacity: 1;
 }
 
 /* Hover only where hover is real, so a tap doesn't leave them stuck on. */
 @media (hover: hover) {
-  [data-nc] [data-nc-part="notification"]:hover :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) {
+  [data-nc] [data-nc-part="notification"]:hover [data-nc-part="side"] > * {
+    pointer-events: auto;
+  }
+
+  [data-nc]
+    [data-nc-part="notification"]:hover
+    :is([data-nc-part="quick-action"], [data-nc-part="toggle"], [data-nc-part="dismiss"]) {
     opacity: 1;
   }
 }
 
-/* Touch: no hover, so they always show. */
+/* Touch: no hover, so the X and chevron always show. The time keeps room for the chevron instead of sitting under
+ * it; the quick action appears with the expanded card (where the time hides), so nothing overlaps. */
 @media (hover: none) {
-  [data-nc] :is([data-nc-part="toggle"], [data-nc-part="dismiss"]) {
+  [data-nc] :is([data-nc-part="dismiss"], [data-nc-part="toggle"]) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  [data-nc] [data-nc-part="notification"]:has([data-nc-part="toggle"]) [data-nc-part="time"] {
+    margin-inline-end: calc(var(--nc-dismiss-size) + var(--nc-content-gap));
+  }
+
+  [data-nc] [data-nc-part="notification"]:not([data-state="expanded"]) [data-nc-part="quick-action"] {
+    display: none;
+  }
+
+  [data-nc] [data-nc-part="notification"]:is(:hover, :focus-within):not([data-state="expanded"]) [data-nc-part="time"] {
     opacity: 1;
   }
+
+  [data-nc] [data-nc-part="notification"][data-state="expanded"] [data-nc-part="quick-action"] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+[data-nc] :is([data-nc-part="quick-action"], [data-nc-part="toggle"], [data-nc-part="dismiss"]):hover {
+  background: var(--nc-panel);
+  color: var(--nc-title);
+}
+
+/* Pressed: every control gives a little under the finger (none with reduced motion: the scale token is 1). */
+[data-nc] :is([data-nc-part="quick-action"], [data-nc-part="toggle"], [data-nc-part="dismiss"]):active {
+  scale: var(--nc-press-scale);
+}
+
+/* The chevron points up while expanded, on the expand spring, and an open card keeps it visible (and clickable), so
+ * collapsing is discoverable without hovering. */
+[data-nc] [data-nc-part="toggle"] > svg {
+  transition: rotate var(--nc-expand-duration) var(--nc-expand-easing);
+}
+
+[data-nc] [data-state="expanded"] [data-nc-part="toggle"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+[data-nc] [data-state="expanded"] [data-nc-part="toggle"] > svg {
+  rotate: 180deg;
+}
+
+/* The X sits on the card's top-right corner (macOS-style), outside the content, so it never covers the time or the
+ * chevron. A small circle, with the 24px minimum hit area around it (WCAG 2.5.8). */
+[data-nc] [data-nc-part="notification"] [data-nc-part="dismiss"] {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  translate: 35% -35%;
+  inline-size: var(--nc-corner-dismiss-size);
+  block-size: var(--nc-corner-dismiss-size);
+  border: var(--nc-border-width) solid var(--nc-line-strong);
+  border-radius: var(--nc-radius-round);
+  background: var(--nc-surface);
+}
+
+[data-nc] [data-nc-part="notification"] [data-nc-part="dismiss"]::before {
+  content: "";
+  position: absolute;
+  inset: calc((var(--nc-corner-dismiss-size) - var(--nc-min-target)) / 2);
+  border-radius: var(--nc-radius-round);
+}
+
+[data-nc] [data-nc-part="notification"] [data-nc-part="dismiss"] > svg {
+  inline-size: calc(var(--nc-corner-dismiss-size) * 0.6);
+  block-size: calc(var(--nc-corner-dismiss-size) * 0.6);
+}
+
+/* Expand: a one-row grid going 0fr ↔ 1fr animates to the content's natural height with a plain transition, so it
+ * retargets mid-flight. The inner box clips (reveal, never squash) and carries the spacing, so a closed row adds 0px.
+ * usePresence keeps it mounted until the close has ended. */
+[data-nc] [data-nc-part="expanded"] {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--nc-expand-duration) var(--nc-expand-easing);
+}
+
+[data-nc] [data-nc-part="expanded"][data-state="closed"] {
+  grid-template-rows: 0fr;
+}
+
+[data-nc] [data-nc-part="expanded-inner"] {
+  min-block-size: 0;
+  overflow: hidden;
+  /* room for focus rings inside the clip */
+  margin-inline: calc((var(--nc-focus-width) + var(--nc-focus-offset)) * -1);
+  margin-block-end: calc((var(--nc-focus-width) + var(--nc-focus-offset)) * -1);
+  transition: opacity var(--nc-expand-duration) var(--nc-fade-easing);
+}
+
+[data-nc] [data-nc-part="expanded"][data-state="closed"] [data-nc-part="expanded-inner"] {
+  opacity: 0;
+}
+
+[data-nc] [data-nc-part="expanded-content"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nc-section-gap);
+  padding: var(--nc-section-gap) calc(var(--nc-focus-width) + var(--nc-focus-offset))
+    calc(var(--nc-focus-width) + var(--nc-focus-offset));
+  color: var(--nc-fg);
+  font-size: var(--nc-body-size);
+}
+
+[data-nc] [data-nc-part="details"] > * {
+  margin: 0;
+}
+
+[data-nc] [data-nc-part="details"] :is(ul, ol) {
+  padding-inline-start: var(--nc-section-gap);
+}
+
+[data-nc] [data-nc-part="actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nc-content-gap);
 }
 
 /* ── Focus rings, keyboard only ───────────────────────────────────────── */
@@ -340,91 +656,126 @@
 :is(
   [data-nc][data-nc-part="trigger"],
   [data-nc][data-nc-part="panel"],
-  [data-nc] [data-nc-part="dismiss"],
-  [data-nc] [data-nc-part="toggle"],
-  [data-nc] [data-nc-part="summary"],
   [data-nc] [data-nc-part="clear-all"]
 ):focus-visible {
   outline: var(--nc-focus-width) solid var(--nc-accent);
   outline-offset: var(--nc-focus-offset);
 }
-@media (prefers-reduced-motion: reduce) {
+
+[data-nc] :is([data-nc-part="quick-action"], [data-nc-part="toggle"], [data-nc-part="dismiss"]):focus-visible {
+  opacity: 1;
+  outline: var(--nc-focus-width) solid var(--nc-accent);
+  outline-offset: calc(var(--nc-focus-offset) * -1);
+}
+
+[data-nc] [data-nc-part="notification"] [data-nc-part="dismiss"]:focus-visible {
+  outline-offset: var(--nc-focus-offset);
+}
+
+/* ── Entry states (top level: not every CSS pipeline un-nests @starting-style) ── */
+@starting-style {
+  [data-nc] [data-nc-part="badge"] {
+    scale: 0;
+  }
+}
+
+@starting-style {
   [data-nc][data-nc-part="panel"] {
-    transition: none;
+    opacity: 0;
+    scale: var(--nc-open-scale);
   }
 }
 
-[data-nc-part="announcer"] {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+@starting-style {
+  [data-nc][data-nc-part="panel"][data-placed] [data-nc-part="notification"] {
+    opacity: 0;
+    translate: 0 calc(var(--nc-enter-distance) * -1);
+  }
+
+  [data-nc][data-nc-part="panel"][data-placed][data-side="top"] [data-nc-part="notification"] {
+    translate: 0 var(--nc-enter-distance);
+  }
 }
 
-[data-nc] [data-nc-part="notification"] {
-  transition:
-    background-color var(--nc-hover-duration) var(--nc-hover-easing),
-    border-color var(--nc-hover-duration) var(--nc-hover-easing),
-    translate var(--nc-leave-duration, var(--nc-exit-duration)) var(--nc-leave-easing, var(--nc-exit-easing)),
-    opacity var(--nc-exit-duration) var(--nc-exit-easing),
-    block-size var(--nc-exit-duration) var(--nc-exit-easing),
-    padding var(--nc-exit-duration) var(--nc-exit-easing),
-    margin var(--nc-exit-duration) var(--nc-exit-easing);
+@starting-style {
+  [data-nc] [data-nc-part="expanded"] {
+    grid-template-rows: 0fr;
+  }
+
+  [data-nc] [data-nc-part="expanded-inner"] {
+    opacity: 0;
+  }
 }
 
-/* Swipe: the page can still scroll vertically, but a sideways drag belongs to the card. */
-[data-nc] [data-nc-part="notification"] {
-  touch-action: pan-y;
+/* The avatar image settles in from slightly smaller as it fades in over the initials. */
+@starting-style {
+  [data-nc] [data-nc-part="avatar"] img {
+    opacity: 0;
+    scale: var(--nc-avatar-load-scale);
+  }
 }
 
-/* While held, the card follows the pointer 1:1: no transition, and no text selection while dragging. */
-[data-nc] [data-nc-part="notification"][data-swiping] {
-  transition: none;
-  user-select: none;
-  cursor: grabbing;
-}
-
-/* Stage one: slide right and fade. */
-[data-nc] [data-nc-part="notification"][data-exit] {
-  pointer-events: none;
-  opacity: 0;
-  translate: 24px 0;
-  /* Clear all cascades: each card's slide and fade wait for its place in line (useExit sets --nc-exit-order).
-   * Only those two are delayed. useExit already starts the height close after the same stagger, and delaying it
-   * here too made the later cards wait twice. Hover colours stay instant. */
-  --nc-exit-delay: calc(var(--nc-exit-order, 0) * var(--nc-stagger));
-  transition:
-    background-color var(--nc-hover-duration) var(--nc-hover-easing),
-    border-color var(--nc-hover-duration) var(--nc-hover-easing),
-    translate var(--nc-leave-duration, var(--nc-exit-duration)) var(--nc-leave-easing, var(--nc-exit-easing))
-    var(--nc-exit-delay),
-    opacity var(--nc-exit-duration) var(--nc-exit-easing) var(--nc-exit-delay),
-    block-size var(--nc-exit-duration) var(--nc-exit-easing),
-    padding var(--nc-exit-duration) var(--nc-exit-easing),
-    border-block-width var(--nc-exit-duration) var(--nc-exit-easing),
-    margin var(--nc-exit-duration) var(--nc-exit-easing);
-}
-
-/* Stage two: the height closes, and the gap below it too. */
-[data-nc] [data-nc-part="notification"][data-exit="closing"] {
-  overflow: hidden;
-  padding-block: 0;
-  border-block-width: 0; /* the transparent hairline would otherwise leave 2px behind */
-  margin-block-end: calc(var(--nc-gap) * -1);
-}
-
-@media (prefers-reduced-motion: reduce) {
+/* ── Forced colours (Windows High Contrast). The OS replaces our colours, backgrounds and shadows, so anything
+ * expressed only through them vanishes. Give those things real borders and system colours instead. System colour
+ * keywords are the one place literal colours appear: they are the OS's semantic palette, not ours. ── */
+@media (forced-colors: active) {
   [data-nc] [data-nc-part="notification"] {
-    transition: none;
+    border-color: CanvasText;
+  }
+
+  [data-nc] [data-nc-part="notification"][data-unread]::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  [data-nc] [data-nc-part="badge"] {
+    border: var(--nc-border-width) solid CanvasText;
+  }
+
+  :is(
+    [data-nc][data-nc-part="panel"],
+    [data-nc] [data-nc-part="notification"],
+    [data-nc] [data-nc-part="quick-action"],
+    [data-nc] [data-nc-part="toggle"],
+    [data-nc] [data-nc-part="dismiss"],
+    [data-nc] [data-nc-part="clear-all"]
+  ):focus-visible {
+    outline-color: Highlight;
+  }
+
+  [data-nc] :is([data-nc-part="quick-action"], [data-nc-part="toggle"]) {
+    border: var(--nc-border-width) solid ButtonText;
   }
 }
 
-[data-nc] [data-nc-part="description"][data-clamped] {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
+/* ── Keyframes ────────────────────────────────────────────────────────── */
+/* The bell's sonar: one ring travels out and fades. */
+@keyframes nc-sonar {
+  from {
+    opacity: var(--nc-sonar-opacity);
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: var(--nc-sonar-scale);
+  }
+}
+
+/* The badge's ping: the ring fades in as it leaves instead of starting at full strength, since a solid ring flush
+ * with the badge reads as the badge itself jumping wider for a frame (the flicker). */
+@keyframes nc-ping {
+  0% {
+    opacity: 0;
+    scale: 1;
+  }
+
+  20% {
+    opacity: var(--nc-sonar-opacity);
+  }
+
+  100% {
+    opacity: 0;
+    scale: var(--nc-sonar-scale);
+  }
 }
