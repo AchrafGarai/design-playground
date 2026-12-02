@@ -60,6 +60,12 @@ const rgb = (hex: string) => uniform(new Vector3(...new Color(hex).toArray()));
 // STUDY is matched by eye to the reference homepage, for learning. ORIGINAL is our own palette.
 // CITRUS uses Tailwind palette colours (names in the comments), blue on the back to citrus on the front.
 export const PALETTES = {
+  // Active: one warm family, Tailwind colours. The back is the same story a step deeper, so folds read as a deeper
+  // shade rather than a different colour.
+  ember: {
+    front: ["#fcd34d", "#f97316", "#dc2626"], // amber-300 → orange-500 → red-600
+    back: ["#fdba74", "#ef4444", "#be123c"], // orange-300 → red-500 → rose-700
+  },
   // Tailwind colours, orange → blue → purple. The back runs the same way in lighter shades.
   dusk: {
     front: ["#fb923c", "#38bdf8", "#8b5cf6"], // orange-400 → sky-400 → violet-500
@@ -78,7 +84,7 @@ export const PALETTES = {
     back: ["#4a2cf0", "#2f6bff", "#b9c8ff"], // violet → cobalt → periwinkle
   },
 };
-const ACTIVE = PALETTES.study;
+const ACTIVE = PALETTES.ember;
 
 export const palette = {
   front: ACTIVE.front.map(rgb),

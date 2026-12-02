@@ -3,14 +3,11 @@ import type { ReactNode } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import type { Route } from "./+types/root";
 import "./app.css";
+import { prePaintScript } from "./lib/pre-paint";
 import { Layout as Shell } from "./shell/Layout";
 import { NotFound } from "./shell/NotFound";
 
 export const links: Route.LinksFunction = () => [{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" }];
-
-// Applied before first paint: the saved/OS theme (no flash of the wrong theme) and ?view=full
-// (no flash of the shell chrome, see app.css).
-const prePaintScript = `(function(){var d=document.documentElement;try{var t=localStorage.getItem("theme");d.classList.toggle("dark",t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches)}catch(e){}try{var q=new URLSearchParams(location.search);if(q.get("view")==="full")d.dataset.view="full"}catch(e){}})()`;
 
 export function Layout({ children }: { children: ReactNode }) {
   return (

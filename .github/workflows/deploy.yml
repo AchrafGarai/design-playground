@@ -36,6 +36,8 @@ jobs:
       #   run: for c in crates/*/; do wasm-pack build "$c" --target web --release; done
 
       - run: pnpm install --frozen-lockfile
+      # Browser tests (Vitest browser mode) run in headless Chromium.
+      - run: pnpm exec playwright install --with-deps chromium
 
       # typecheck + lint + unit tests + build (produces build/client)
       - run: pnpm check
