@@ -3,8 +3,8 @@
 // DOM order = Tab order: card → quick action → chevron → X (top right) → expanded actions.
 import { Avatar } from "radix-ui";
 import type { MouseEvent, ReactNode } from "react";
+import { useNow } from "~/lib/hooks/use-now";
 import { useNotification } from "../hooks/use-notification";
-import { useNow } from "../hooks/use-now";
 import { ChevronIcon, XIcon } from "../icons";
 import { Button } from "../ui/button";
 

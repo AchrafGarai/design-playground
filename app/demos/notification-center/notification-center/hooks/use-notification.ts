@@ -4,16 +4,25 @@
 // Like the center, it composes reusable hooks: swipe, exit, line clamp, presence (for the expanded part).
 
 import { type CSSProperties, type KeyboardEvent, useId, useRef, useState } from "react";
+import { composeRefs } from "~/lib/hooks/merge-props";
+import { useLineClamp } from "~/lib/hooks/use-line-clamp";
+import { usePresence } from "~/lib/hooks/use-presence";
+import { useSwipe } from "~/lib/hooks/use-swipe";
 import { useCenter } from "../context";
-import { composeRefs } from "../lib/merge-props";
 import type { Notification, NotificationAction } from "../store";
 import { useExit } from "./use-exit";
-import { useLineClamp } from "./use-line-clamp";
-import { usePresence } from "./use-presence";
-import { useSwipe } from "./use-swipe";
 
 /** Which way a card swipes out. "none" turns swiping off (the X and Delete still dismiss). */
 const SWIPE = "right" as const;
+/** The spring back after a short swipe uses the move role's spring, like every card movement (tokens.css). */
+const SWIPE_TOKENS = {
+  duration: "--nc-move-duration",
+  easing: "--nc-move-easing",
+  fadeDuration: "--nc-fade-duration",
+  fadeEasing: "--nc-fade-easing",
+};
+/** The clamped lines, and where their full height goes for the expand spring (styles.css). */
+const CLAMP = { selector: "[data-nc-part='title'], [data-nc-part='description']", fullHeight: "--nc-full" };
 
 export type NotificationState = {
   /** undefined when the notification is gone (just dismissed). */
@@ -55,6 +64,9 @@ export function useNotification(id: string): NotificationState {
     disabled: !!dismissInfo,
     // A swipe tells the exit it was a swipe and how fast, so the card keeps going from where it was let go.
     onDismiss: (velocity) => center.dismiss(id, { via: "swipe", velocity }),
+    // The title is a button but covers most of the card, so it may start a swipe (its release is never a click).
+    ignore: "button:not([data-nc-part='summary']), a, input, textarea, select, [contenteditable='true']",
+    tokens: SWIPE_TOKENS,
   });
   const toggle = () => {
     if (canExpand) center.toggleExpanded(id);
@@ -69,7 +81,7 @@ export function useNotification(id: string): NotificationState {
   };
 
   // Measured only while collapsed: expanding removes the clamp.
-  const truncated = useLineClamp(contentEl, !expanded);
+  const truncated = useLineClamp(contentEl, !expanded, CLAMP);
   const hasMore = !!data?.details || !!data?.actions?.length;
   const canExpand = truncated || hasMore;
   const unread = center.isUnread(id);

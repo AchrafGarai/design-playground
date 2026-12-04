@@ -6,10 +6,10 @@
 
 import { Popover } from "radix-ui";
 import * as React from "react";
+import { readPx } from "~/lib/hooks/dom";
 import { CenterContext, useCenter } from "../context";
 import { type CenterOptions, useNotificationCenter } from "../hooks/use-notification-center";
 import { BellIcon } from "../icons";
-import { readPx } from "../lib/dom";
 import type { Store } from "../store";
 import { NotificationCard } from "./notification";
 

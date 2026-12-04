@@ -5,15 +5,15 @@
 // state); this one only composes them and adds what is specific to a notification center.
 
 import { type RefObject, useRef, useState, useSyncExternalStore } from "react";
+import { useAnnouncer } from "~/lib/hooks/use-announcer";
+import { useControllableState } from "~/lib/hooks/use-controllable-state";
+import { useEntrance } from "~/lib/hooks/use-entrance";
+import { usePresence } from "~/lib/hooks/use-presence";
+import { useRise } from "~/lib/hooks/use-rise";
+import { useRovingFocus } from "~/lib/hooks/use-roving-focus";
 import { defaultLabels } from "../labels";
 import type { Notification, Store } from "../store";
 import type { DismissInfo, NotificationLabels } from "../types";
-import { useAnnouncer } from "./use-announcer";
-import { useControllableState } from "./use-controllable-state";
-import { useEntrance } from "./use-entrance";
-import { usePresence } from "./use-presence";
-import { useRise } from "./use-rise";
-import { useRovingFocus } from "./use-roving-focus";
 import { useUnread } from "./use-unread";
 
 /** "default" is the portfolio look; "shadcn" maps every colour to the host project's shadcn theme (tokens.css). */

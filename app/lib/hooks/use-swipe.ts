@@ -1,4 +1,4 @@
-// Swipe to dismiss (decisions §22, §23).
+// Swipe to dismiss (decisions §22, §23). Reusable: cards, toasts, list rows. Spread `handlers` on the element.
 //
 //   pointerdown ─► pending ─(6px, mostly horizontal)─► swiping ─► release
 //                    └─(mostly vertical)─► abandoned: it's a scroll
@@ -7,8 +7,8 @@
 // allowed direction it rubber-bands. On release we project where it would coast to; past half its width it's
 // dismissed (the exit continues at the release speed), otherwise it springs back, also starting at the release speed.
 import * as React from "react";
-import { readMs } from "../lib/dom";
-import { AT_REST_SLOPE, releaseSlope, velocityEasing } from "../lib/motion";
+import { readMs } from "./dom";
+import { AT_REST_SLOPE, releaseSlope, velocityEasing } from "./motion";
 
 /* Behaviour constants. Input feel, not styling, so they live here rather than in tokens.css. */
 /** Movement before the gesture picks an axis. */
@@ -44,9 +44,24 @@ export interface UseSwipeOptions {
   disabled: boolean;
   /** Called when a release resolves to dismiss, with the release velocity (px/ms along the direction). */
   onDismiss: (velocity: number) => void;
+  /** Elements inside that never start a swipe. Default: every control and field. */
+  ignore?: string;
+  /** Custom properties (on the element) for the spring back: its duration and easing, and the opacity's. */
+  tokens?: { duration: string; easing: string; fadeDuration?: string; fadeEasing?: string };
 }
 
-export function useSwipe({ card, direction, disabled, onDismiss }: UseSwipeOptions) {
+const CONTROLS = "button, a, input, textarea, select, [contenteditable='true']";
+/** Without tokens the spring back is a plain ease (the element can set these properties to tune it). */
+const DEFAULT_TOKENS = { duration: "--swipe-duration", easing: "--swipe-easing" };
+
+export function useSwipe({
+  card,
+  direction,
+  disabled,
+  onDismiss,
+  ignore = CONTROLS,
+  tokens = DEFAULT_TOKENS,
+}: UseSwipeOptions) {
   const gesture = React.useRef<Gesture | null>(null);
   /** Current offset in px (signed, screen axis). Read by the exit so a swiped card leaves from where it is. */
   const offset = React.useRef(0);
@@ -90,10 +105,9 @@ export function useSwipe({ card, direction, disabled, onDismiss }: UseSwipeOptio
   const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
     unswallow.current?.();
     if (direction === "none" || disabledRef.current || e.button !== 0 || !e.isPrimary) return;
-    // Controls and fields inside the card never start a swipe (brief item 21). The title is the exception: it's a
-    // button but covers most of the card, and a swipe's release never counts as its click (swallowNextClick).
-    const control = "button:not([data-nc-part='summary']), a, input, textarea, select, [contenteditable='true']";
-    if ((e.target as HTMLElement).closest(control)) return;
+    // Controls and fields inside the card never start a swipe (brief item 21). A swipe's release never counts as a
+    // click either (swallowNextClick), so a big button covering the card can be left out of `ignore`.
+    if ((e.target as HTMLElement).closest(ignore)) return;
     gesture.current = {
       pointerId: e.pointerId,
       x0: e.clientX,
@@ -153,16 +167,19 @@ export function useSwipe({ card, direction, disabled, onDismiss }: UseSwipeOptio
     }
 
     // Spring back. A release that was moving starts back at that speed (velocity-matched curve); one at rest uses
-    // the move role's spring, like every other card movement.
-    const ms = readMs(el, "--nc-move-duration");
+    // the `tokens` spring, like every other movement of the element.
+    const ms = readMs(el, tokens.duration, 300);
     const distance = Math.abs(offset.current);
     // Speed toward 0 (positive when the release was already heading back), in screen px/ms.
     const towardRest = -Math.sign(offset.current) * velocity * dir;
     const easing =
       releaseSlope(towardRest, distance, ms) > AT_REST_SLOPE
         ? velocityEasing(towardRest, distance, ms)
-        : "var(--nc-move-easing)";
-    el.style.transition = `translate ${ms}ms ${easing}, opacity var(--nc-fade-duration) var(--nc-fade-easing)`;
+        : `var(${tokens.easing}, ease)`;
+    const fade = tokens.fadeDuration
+      ? `var(${tokens.fadeDuration}) var(${tokens.fadeEasing ?? tokens.easing}, ease)`
+      : `${ms}ms ease`;
+    el.style.transition = `translate ${ms}ms ${easing}, opacity ${fade}`;
     offset.current = 0;
     el.style.translate = "";
     el.style.opacity = "";

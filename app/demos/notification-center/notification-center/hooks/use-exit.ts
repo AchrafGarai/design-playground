@@ -7,8 +7,8 @@
 // A swipe leaves at its release speed (velocity-matched curve); anything else drifts out on the move role's spring.
 // Every card leaves this way: swipe, X, Delete, a quick action, Clear all (staggered by order).
 import * as React from "react";
-import { readMs, readNumber, settled } from "../lib/dom";
-import { AT_REST_SLOPE, releaseSlope, velocityEasing } from "../lib/motion";
+import { readMs, readNumber, settled } from "~/lib/hooks/dom";
+import { AT_REST_SLOPE, releaseSlope, velocityEasing } from "~/lib/hooks/motion";
 import type { DismissInfo } from "../types";
 
 export interface UseExitOptions {

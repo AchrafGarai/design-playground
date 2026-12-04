@@ -9,11 +9,11 @@ export const text = (node: React.ReactNode) =>
 export const isEditable = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
-/** Reads a duration token ("220ms" or "0.22s") from an element's computed style, in ms. */
-export const readMs = (el: Element, name: string) => {
+/** Reads a duration token ("220ms" or "0.22s") from an element's computed style, in ms; `fallback` when unset. */
+export const readMs = (el: Element, name: string, fallback = 0) => {
   const v = getComputedStyle(el).getPropertyValue(name).trim();
   const n = Number.parseFloat(v);
-  return Number.isNaN(n) ? 0 : v.endsWith("ms") ? n : n * 1000;
+  return Number.isNaN(n) ? fallback : v.endsWith("ms") ? n : n * 1000;
 };
 
 /** Reads a unitless number token (e.g. --nc-exit-overlap) from an element. */

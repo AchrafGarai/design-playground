@@ -4,7 +4,7 @@
 //   entered — the entrance has finished playing, so later changes (a new card) don't replay it
 // Until `placed`, the content waits hidden with no transition; the stylesheet starts the cascade on data-placed.
 import { type RefObject, useEffect, useState } from "react";
-import { settled } from "../lib/dom";
+import { settled } from "./dom";
 
 /** If Radix never reports placement (an untyped prop that could disappear in an upgrade), never hide things forever. */
 const PLACED_FALLBACK_MS = 150;

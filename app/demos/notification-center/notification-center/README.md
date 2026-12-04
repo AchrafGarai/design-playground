@@ -75,11 +75,14 @@ index.ts           public exports
 store.ts           createStore: notify, update, dismiss, markAllRead
 tokens.css         the themes (default + shadcn) · styles.css the look
 components/        center.tsx (bell, badge, panel, list, empty, Clear all) · notification.tsx (one card)
-hooks/             one concern each, reusable on their own:
+hooks/             one concern each:
   use-notification-center / use-notification   compose the ones below
+  use-exit         a card's two-phase exit · use-unread  read state
+  the rest are shared hooks (app/lib/hooks in the playground, copied here on install), each also installable alone:
   use-presence     keep something mounted while it animates out (panel, expanded card)
   use-entrance     a popover's entrance: placed → entered (the opening cascade)
-  use-exit         a card's two-phase exit · use-swipe  swipe to dismiss · use-line-clamp  clamp + full height
+  use-swipe        swipe to dismiss · use-line-clamp  clamp + full height
   use-roving-focus arrow-key focus · use-controllable-state  controlled or not
-  use-unread       read state · use-rise  "it went up" (badge ping) · use-announcer  live region · use-now  shared clock
+  use-rise         "it went up" (badge ping) · use-announcer  live region · use-now  shared clock
+  dom · motion · merge-props   small helpers they share
 ```

@@ -1,6 +1,6 @@
 // Default strings. Every one can be overridden through the `labels` option (localisation, tone).
 
-import { text } from "./lib/dom";
+import { text } from "~/lib/hooks/dom";
 import type { NotificationLabels } from "./types";
 
 export const defaultLabels: NotificationLabels = {

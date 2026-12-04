@@ -5,8 +5,8 @@ Rebuilt layer by layer. Each layer works on its own before the next starts. The 
 
 Stubs exist for layer 1 only. Ask for the next layer's stubs when you get there.
 
-Ready-made, not part of the exercise: `lib/merge-props.ts`, `lib/dom.ts`, `lib/motion.ts`, `icons.tsx`,
-`tokens.css`, `labels.ts`, `types.ts`, `hooks/use-swipe.ts`, `hooks/use-exit.ts`, `hooks/use-line-clamp.ts`.
+Ready-made, not part of the exercise: `icons.tsx`, `tokens.css`, `labels.ts`, `types.ts`, `hooks/use-exit.ts`, and the
+shared hooks now in `app/lib/hooks` (`merge-props`, `dom`, `motion`, `use-swipe`, `use-line-clamp`).
 
 ## 1. Bare minimum
 
@@ -88,7 +88,7 @@ Done when:
 
 ## 7. Swipe and exit
 
-Wire in the ready-made `hooks/use-swipe.ts` and `hooks/use-exit.ts` (and `hooks/use-line-clamp.ts`). Swiping a
+Wire in the ready-made `use-swipe` and `hooks/use-exit.ts` (and `use-line-clamp`, both now in `app/lib/hooks`). Swiping a
 card sideways dismisses it; a dismissed card slides out, then its gap closes; Clear all staggers every card.
 The work here is connecting them: passing `DismissInfo` through dismiss, and keeping cards mounted while they exit.
 

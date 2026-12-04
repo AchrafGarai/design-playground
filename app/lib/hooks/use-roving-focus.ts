@@ -1,3 +1,5 @@
+// Arrow keys move focus through a list, Home and End jump; only the active item is in the tab order (roving
+// tabindex). Reusable for any list or toolbar: spread getContainerProps() on the list, getItemProps(id) on each item.
 import { type KeyboardEvent, useRef, useState } from "react";
 
 export function useRovingFocus(ids: string[]) {

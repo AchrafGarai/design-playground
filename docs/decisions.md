@@ -480,3 +480,17 @@ plus packaging. (It said there were no tests: they live in `tests/browser/`, out
   All are 1 with reduced motion.
 - **Tested:** `tests/browser/notification-center.test.tsx` (badge and unread, arrows, Enter/Escape, Delete and focus,
   quick action, Clear all and its announcement, a new arrival's ping, the shadcn mapping).
+
+## 30. Shared hooks live in app/lib/hooks, and ship with what uses them
+
+The notification center's generic hooks (presence, entrance, controllable state, roving focus, swipe, line clamp,
+announcer, rise, now) and their helpers (dom, motion, merge-props) moved to `app/lib/hooks`, so any demo can use
+them. They stay portable: React and siblings only, no component's tokens or markup (selectors and custom-property
+names are options; `use-swipe` and `use-line-clamp` gained them). A unit test holds that.
+- **Install stays one command.** The registry build copies the shared hooks a component imports into its `hooks/`
+  folder and rewrites the import, so `npx shadcn add …/notification-center.json` is still self-contained.
+- **Each hook is also its own registry item** (`/r/use-presence.json`, type `registry:hook`, helpers included), for
+  reuse in other projects.
+- Component-specific hooks stay with the component: `use-exit` (the card's `--nc-exit-*` choreography), `use-unread`
+  (the store), and the two composers.
+

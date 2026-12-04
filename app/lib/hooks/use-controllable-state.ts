@@ -1,3 +1,5 @@
+// State that a parent may control (value + onChange) or leave to the component (defaultValue), like an input.
+// Reusable for any open/expanded/selected prop. onChange fires in both modes.
 import { useState } from "react";
 
 type Options<T> = {

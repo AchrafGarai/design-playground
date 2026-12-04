@@ -12,6 +12,7 @@ also served by the Vite dev middleware). Never import `server/` or the Anthropic
 
 ## Isolation rules
 - A demo imports only from its own folder, `~/design-system` and `~/lib`. Never from another demo (tested).
+- Reusable hooks go in `app/lib/hooks` (portable: React + siblings only, tested; published to the registry). See its README.
 - Demos render inside `<DemoContainer slug>` (`data-demo="<slug>"`, done by the route). Demo styles/tokens go on that
   container only — never `:root`, `html` or `body`. The shell is never restyled by a demo.
 - Heavy libs (three.js, Wasm, audio, AI models) are imported only inside a demo folder (tested for the shell).

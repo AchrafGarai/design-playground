@@ -1,4 +1,14 @@
 // The public entry point: everything a page needs, and the reusable hooks on their own.
+
+export { useAnnouncer } from "~/lib/hooks/use-announcer";
+export { useControllableState } from "~/lib/hooks/use-controllable-state";
+export { useEntrance } from "~/lib/hooks/use-entrance";
+export { useLineClamp } from "~/lib/hooks/use-line-clamp";
+export { useNow } from "~/lib/hooks/use-now";
+export { usePresence } from "~/lib/hooks/use-presence";
+export { useRise } from "~/lib/hooks/use-rise";
+export { useRovingFocus } from "~/lib/hooks/use-roving-focus";
+export { useSwipe } from "~/lib/hooks/use-swipe";
 export {
   NotificationBadge,
   NotificationCenter,
@@ -9,11 +19,7 @@ export {
   NotificationTrigger,
 } from "./components/center";
 export { NotificationCard } from "./components/notification";
-export { useAnnouncer } from "./hooks/use-announcer";
-export { useControllableState } from "./hooks/use-controllable-state";
-export { useEntrance } from "./hooks/use-entrance";
 export { useExit } from "./hooks/use-exit";
-export { useLineClamp } from "./hooks/use-line-clamp";
 export { useNotification } from "./hooks/use-notification";
 export {
   type CenterOptions,
@@ -21,11 +27,6 @@ export {
   type NotificationTheme,
   useNotificationCenter,
 } from "./hooks/use-notification-center";
-export { useNow } from "./hooks/use-now";
-export { usePresence } from "./hooks/use-presence";
-export { useRise } from "./hooks/use-rise";
-export { useRovingFocus } from "./hooks/use-roving-focus";
-export { useSwipe } from "./hooks/use-swipe";
 export { useUnread } from "./hooks/use-unread";
 export { defaultLabels } from "./labels";
 export { createStore, type NewNotification, type Notification, type NotificationAction, type Store } from "./store";
