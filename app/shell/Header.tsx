@@ -29,7 +29,9 @@ export function Header({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setFloating(!e?.isIntersecting));
+    // One callback can carry several entries for the header (the initial "visible" and a later "scrolled away", when
+    // the page scrolls before the first callback, e.g. a reload restored mid-page): only the last is current.
+    const io = new IntersectionObserver((entries) => setFloating(!entries[entries.length - 1]?.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);
