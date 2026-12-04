@@ -1,0 +1,95 @@
+/* THE LOOK (pass 2). Still deliberately plain: the full styling pass comes later. What matters here is that every
+ * state is one rule keyed on data-state, and that the fill only ever moves between two values, 0 and 1:
+ *
+ *   state        fill   how it gets there
+ *   idle         0      instantly (no transition)
+ *   holding      1      over --hold-duration, linear: the bar is a clock, easing would lie about time left
+ *   cancelling   0      over --hold-cancel-duration, ease-out, *from wherever it was*: a CSS transition retargets
+ *                       from its current value, so releasing at 80% slides back from 80%
+ *   confirming   1      stays full while onConfirm runs
+ *   success      1      full, the label swaps for a check
+ *   error        1      full, in the error colour
+ *
+ * The timings come from the hook (inline style); the values below are only fallbacks. */
+
+[data-hold] {
+  --hold-duration: 1500ms;
+  --hold-cancel-duration: 500ms;
+  --hold-fill: rgb(220 38 38 / 0.35);
+  --hold-fill-error: rgb(220 38 38 / 0.7);
+
+  position: relative; /* the fill is positioned against the button */
+  overflow: hidden; /* and clipped to it */
+  padding: 0.5rem 1rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.5rem;
+  /* A hold is a long press: on touch, the browser must not scroll, select text or open a callout instead. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+[data-hold][data-state="confirming"] {
+  cursor: progress;
+}
+
+/* ---- the fill ---- */
+
+[data-hold-part="fill"] {
+  position: absolute;
+  inset: 0;
+  background: var(--hold-fill);
+  transform-origin: left; /* grows from the left edge */
+  scale: 0 1; /* idle: empty */
+}
+
+[data-hold]:is([data-state="holding"], [data-state="confirming"], [data-state="success"], [data-state="error"])
+  [data-hold-part="fill"] {
+  scale: 1 1;
+}
+
+[data-hold][data-state="holding"] [data-hold-part="fill"] {
+  transition: scale var(--hold-duration) linear;
+}
+
+[data-hold][data-state="cancelling"] [data-hold-part="fill"] {
+  transition: scale var(--hold-cancel-duration) ease-out;
+}
+
+[data-hold][data-state="error"] [data-hold-part="fill"] {
+  background: var(--hold-fill-error);
+}
+
+/* ---- label and check, stacked in one cell ---- */
+
+[data-hold-part="content"] {
+  position: relative; /* paints above the fill */
+  display: grid;
+  place-items: center;
+}
+
+[data-hold-part="label"],
+[data-hold-part="check"] {
+  grid-area: 1 / 1;
+}
+
+[data-hold-part="check"] {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden; /* takes no turn until success */
+}
+
+/* visibility (not display) keeps both in the layout, so the button keeps the label's size. */
+[data-hold][data-state="success"] [data-hold-part="label"] {
+  visibility: hidden;
+}
+
+[data-hold][data-state="success"] [data-hold-part="check"] {
+  visibility: visible;
+}
