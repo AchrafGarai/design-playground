@@ -539,3 +539,8 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
   (the demo fakes a deploy). **Options:** a check at once (optimistic); keep waiting but say so. **Picked:** say so:
   a check that flips to "Couldn't deploy" would lie. A `working` label ("Deploying…") shows and is announced at once,
   `aria-busy` while it runs, the pulse after 150ms. (Redone on main: the first version was never committed.)
+- **Simpler (later):** your notes: fewer rows, smaller and quieter text, one border colour, simpler code. Two releases
+  and the total; 13px names; meta 11px in `--secondary`, as the sidebar's meta. **Not** a lighter grey: `--secondary`
+  is 4.95:1 on the card, near the 4.5:1 floor, and anything fainter fails on the focused row's tint. The buttons'
+  hairline moved from `--line-strong` to `--line`, the sidebar's and the card's. The visible keyboard hint became a
+  screen-reader description (the arrows still work; Tab still reaches every ring through the list's one stop).

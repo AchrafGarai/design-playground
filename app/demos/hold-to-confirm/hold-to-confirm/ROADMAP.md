@@ -108,3 +108,10 @@ focused row tinted) in place of the portfolio's link list.
 After the second press the button waits for `onConfirm` before the check (a check that turned into "Couldn't deploy"
 would lie), but the wait was silent. A `working` label ("Deploying…") now shows at once in the bar or the ring's
 bubble and is announced, the button is `aria-busy`, and the pulse starts after 150ms (was 300ms).
+
+## Pass 14: simpler ✅
+The demo card is two releases and "Deploy everything", the footer a `.card-row` like the others; 13px names, 11px
+meta (as the sidebar's), the keyboard hint for screen readers only. Every hairline is `--line`, the sidebar's,
+buttons included. Code: one list in the demo (a row's `leaving` flag instead of a second set), a `ReleaseRow`, a
+plainer focus hand-off; in the component, labels and announcements from one list each, one error rule, one busy rule,
+label visibility as default + overrides, shorter headers. Behaviour unchanged (16 browser tests).
