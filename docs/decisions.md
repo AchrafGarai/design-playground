@@ -494,3 +494,13 @@ names are options; `use-swipe` and `use-line-clamp` gained them). A unit test ho
 - Component-specific hooks stay with the component: `use-exit` (the card's `--nc-exit-*` choreography), `use-unread`
   (the store), and the two composers.
 
+
+## 31. Hold to confirm: one hook, two bodies, forks decided
+
+A press-and-hold button for destructive actions (`app/demos/hold-to-confirm`), published as `/r/hold-to-confirm.json`.
+The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, as decided:
+- **Leaving mid-hold (1):** pointer capture plus a 40px cancel zone. **Progress (3):** a CSS transition plus a timer of
+  the same length; the live state in a ref so confirm fires once. **Cancel (7):** slide back over a third of the hold.
+- **Keyboard (2):** press twice (arm, then confirm), disarmed by Esc, blur or 3s. Told apart by `click.detail === 0`.
+- **Screen reader (5):** silent while filling; a live region beside the button announces armed, done, failed.
+- **Success (6):** a check for 800ms; failure shows "Couldn't …" and a red border.

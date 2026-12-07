@@ -1,30 +1,38 @@
-// BODY 1: THE BAR (pass 2). A <button> with a fill behind its label, and a check for success. All behaviour comes
-// from the hook; this file only decides what each state looks like (a ring body, later, reuses the hook untouched).
+// BODY 1: THE BAR. A <button> with a fill behind its label, and an optional icon before it: delete, archive, send,
+// publish. Sized to sit next to other buttons (`size`). All behaviour comes from the hook; this file only decides the
+// markup, and hold-to-confirm.css what each state looks like.
 import type * as React from "react";
 import "./hold-to-confirm.css";
-import type { HoldOptions } from "./types";
-import { useHoldToConfirm } from "./use-hold-to-confirm";
+import { type HoldBodyProps, HoldCheck, HoldLabelStack, HoldStatus, useHoldBody } from "./body";
 
-type HoldToConfirmProps = HoldOptions & {
-  /** The label, e.g. "Hold to delete". */
-  children: React.ReactNode;
+export type HoldToConfirmProps = HoldBodyProps & {
+  /** An icon before the label (an <svg>), the same one a HoldRing would show alone. Decorative. */
+  icon?: React.ReactNode;
 };
 
-export function HoldToConfirm({ children, ...options }: HoldToConfirmProps) {
-  const { buttonProps } = useHoldToConfirm(options);
+export function HoldToConfirm({ icon, ...props }: HoldToConfirmProps) {
+  const { state, text, look, buttonProps } = useHoldBody(props);
 
   return (
-    <button type="button" data-hold="" {...buttonProps}>
-      {/* The fill: a layer behind the text, scaled from 0 to full width. Scaling (not changing width) means the
-          label never moves or reflows, and the browser can animate it without layout work. */}
-      <span data-hold-part="fill" aria-hidden="true" />
-      {/* Label and check share one grid cell: the check swaps in on success without the button changing size. */}
-      <span data-hold-part="content">
-        <span data-hold-part="label">{children}</span>
-        <svg data-hold-part="check" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M3.5 8.5l3 3 6-7" />
-        </svg>
-      </span>
-    </button>
+    <>
+      <button data-hold="bar" {...look} {...buttonProps}>
+        {/* The fill: a layer behind the text, scaled from 0 to full width. Scaling (not changing width) means the
+            label never moves or reflows, and the browser animates it without layout work. */}
+        <span data-hold-part="fill" aria-hidden="true" />
+        {/* The face (icon + label) and the check share one cell: the check swaps in without a size change. */}
+        <span data-hold-part="content">
+          <span data-hold-part="face">
+            {icon ? (
+              <span data-hold-part="icon" aria-hidden="true">
+                {icon}
+              </span>
+            ) : null}
+            <HoldLabelStack text={text} />
+          </span>
+          <HoldCheck />
+        </span>
+      </button>
+      <HoldStatus state={state} text={text} />
+    </>
   );
 }
