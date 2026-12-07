@@ -503,4 +503,12 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
   the same length; the live state in a ref so confirm fires once. **Cancel (7):** slide back over a third of the hold.
 - **Keyboard (2):** press twice (arm, then confirm), disarmed by Esc, blur or 3s. Told apart by `click.detail === 0`.
 - **Screen reader (5):** silent while filling; a live region beside the button announces armed, done, failed.
+- **Reduced motion (4):** progress in 4 steps; decoration (slide back, lift, shake, drawing) goes.
 - **Success (6):** a check for 800ms; failure shows "Couldn't …" and a red border.
+- **Look:** the portfolio `.btn` for the bar, a 56px ring for the icon-only body; colours from the shell's variables
+  with raw fallbacks; one own colour, `--hold-danger` (#b71c1c light, 4.9:1 on its tint over the stage; #ff8a80 dark).
+- **Sizes and theme (later):** `size` sm / md / lg = 32 / 36 / 40px, so sm matches the playground's `.btn` exactly and
+  md matches shadcn's default button; the ring is as tall as the bar (xl 56px for heroes). `theme="shadcn"` maps to a
+  shadcn project's variables, as the notification center does. The bar and the ring share one interaction language.
+- **Pills and variants (later):** every hold bar is a pill; `variant="secondary"` (filled, no hairline) for rows of
+  quiet buttons, next to `.btn` made secondary with utilities in the demo (the shell's `.btn` is unchanged).

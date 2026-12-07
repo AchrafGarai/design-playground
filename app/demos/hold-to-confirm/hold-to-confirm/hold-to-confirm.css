@@ -1,95 +1,583 @@
-/* THE LOOK (pass 2). Still deliberately plain: the full styling pass comes later. What matters here is that every
- * state is one rule keyed on data-state, and that the fill only ever moves between two values, 0 and 1:
+/* THE LOOK, for both bodies: the bar ([data-hold="bar"]) and the ring ([data-hold="ring"]).
  *
- *   state        fill   how it gets there
- *   idle         0      instantly (no transition)
- *   holding      1      over --hold-duration, linear: the bar is a clock, easing would lie about time left
- *   cancelling   0      over --hold-cancel-duration, ease-out, *from wherever it was*: a CSS transition retargets
- *                       from its current value, so releasing at 80% slides back from 80%
- *   confirming   1      stays full while onConfirm runs
- *   success      1      full, the label swaps for a check
- *   error        1      full, in the error colour
+ * TWO SHAPES, ONE BEHAVIOUR. Whatever the shape, the same thing happens at the same moment: hover lifts 1px and fills
+ * the surface; a press sinks both by the same scale; a hold tints the surface red while the progress runs (the bar's
+ * fill grows from the left, the ring's arc runs from 12 and its disc tints); the hairline (the bar's border, the
+ * ring's track) turns red on error; success turns everything neutral and draws a check. The words differ only in
+ * where they live: inside the bar, under the ring.
  *
- * The timings come from the hook (inline style); the values below are only fallbacks. */
+ * SIZES THAT SIT NEXT TO OTHER BUTTONS (data-size). Heights match the buttons they'll stand beside, so a hold button
+ * drops into a toolbar or a dialog footer without looking foreign:
+ *   sm  32px  13px  the playground's own `.btn` (and shadcn's `size="sm"`)
+ *   md  36px  14px  shadcn's default button (the default here too)
+ *   lg  40px  15px  the portfolio's large button
+ *   xl  56px                   ring only: a lock screen, a hero
+ * The ring's size is the bar's height, like an icon button beside a text button. Every bar is a pill (radius 999px).
+ *
+ * TWO VARIANTS (data-variant). "outline" (default): a hairline, no fill, for a button that stands alone.
+ * "secondary": a soft filled surface (--bg-200) and no hairline, for a row of quiet buttons (shadcn's secondary).
+ * The red wash mixes into whichever surface is there, so it reads the same on both.
+ *
+ * TWO THEMES (data-hold-theme). Default ("portfolio"): colours read the playground's variables first (--contrast,
+ * --bg-200, --line-strong…) with raw fallbacks, so it follows light and dark by itself; one colour of its own,
+ * --hold-danger. "shadcn": every colour comes from a shadcn/ui project's variables (--foreground, --input,
+ * --accent, --secondary, --destructive), so it matches that project's buttons, light and dark.
+ *
+ * TWO TONES (data-tone). "danger" (default): the hold tints --hold-danger. "neutral": it tints the text colour
+ * (--hold-fg), for a weighty act that isn't destructive (deploy, send). --hold-tone is that colour; an error always
+ * uses --hold-danger, whatever the tone.
+ *
+ * Every state is one rule keyed on data-state; progress only moves between empty and full:
+ *   idle        empty       hover lifts and fills the surface
+ *   holding     → full      over --hold-duration, linear: progress is a clock, easing would lie about time left
+ *   cancelling  → empty     over --hold-cancel-duration, ease-out, from wherever it was (a transition retargets)
+ *   armed       full → empty keyboard only: drains over --hold-arm-duration, the time left to press again
+ *   confirming  full        while onConfirm runs; it breathes if that takes more than a moment
+ *   success     full        neutral, and a check draws in
+ *   error       full        "Couldn't delete", the hairline turns red, one small shake
+ *
+ * Reduced motion (fork 4, A): progress stays, in 4 steps; the slide back, lift, squeeze, shake, breathing and the
+ * check's drawing go. Scoped to [data-hold]: nothing here touches the page. Timings come from the hook. */
 
 [data-hold] {
+  /* timing: the hook overrides the first three from its options */
   --hold-duration: 1500ms;
   --hold-cancel-duration: 500ms;
-  --hold-fill: rgb(220 38 38 / 0.35);
-  --hold-fill-error: rgb(220 38 38 / 0.7);
+  --hold-arm-duration: 3000ms;
+  --hold-ease-fill: linear;
+  --hold-ease-cancel: var(--ease-out, cubic-bezier(0.4, 0, 0.2, 1));
+  --hold-ease-snap: var(--ease-snap, cubic-bezier(0.4, 0, 0.2, 2.4));
+  --hold-reduced-steps: 4;
+  --hold-lift: -1px;
+  --hold-pressed-scale: 0.96;
 
-  position: relative; /* the fill is positioned against the button */
-  overflow: hidden; /* and clipped to it */
-  padding: 0.5rem 1rem;
-  border: 1px solid currentcolor;
-  border-radius: 0.5rem;
-  /* A hold is a long press: on touch, the browser must not scroll, select text or open a callout instead. */
+  /* colour: the page theme first */
+  --hold-fg: var(--contrast, #000);
+  --hold-caption: var(--secondary, #707070);
+  --hold-border: var(--line-strong, rgb(125 125 125 / 20%));
+  --hold-hover: var(--bg-200, #f2f2f2);
+  --hold-done: var(--bg-200, #f2f2f2);
+  /* #c62828 (the notification center's) fell to 4.3:1 on its own tint over the grey stage; this stays above 4.9:1. */
+  --hold-danger: #b71c1c;
+  --hold-tint: 12%; /* how much colour the wash has */
+  --hold-tone: var(--hold-danger); /* the colour of the hold: data-tone="neutral" swaps it for the text colour */
+  --hold-surface: transparent; /* the button's own fill at rest: none for outline, --bg-200 for secondary */
+  /* The wash while holding. The bar's fill is a layer over the surface, so it's translucent; the ring's disc *is*
+   * the surface, so its wash is the surface already mixed with red (opaque on secondary, translucent on outline). */
+  --hold-fill: color-mix(in oklab, var(--hold-tone) var(--hold-tint), transparent);
+  --hold-wash: color-mix(in oklab, var(--hold-tone) var(--hold-tint), var(--hold-surface));
+  --hold-disabled-opacity: 0.4;
+
+  /* size: md (shadcn's default button); data-size changes these */
+  --hold-height: 36px;
+  --hold-font-size: 0.875rem;
+  --hold-radius: 999px; /* a pill, at every size */
+  --hold-padding: 16px;
+  --hold-gap: 8px;
+  --hold-icon-size: 16px;
+  --hold-ring-width: 2.5; /* in the ring's 48-unit viewBox */
+  --hold-caption-size: var(--text-2xs, 0.75rem);
+  --hold-caption-bg: var(--bg-200, #f2f2f2);
+
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: var(--hold-surface);
+  color: var(--hold-fg);
+  font: inherit;
+  font-size: var(--hold-font-size);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  /* A hold is a long press: on touch, the browser must not scroll, select text, flash a tap highlight or open a
+   * callout instead. */
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  /* `translate` (lift, shake) and `scale` (pressed) are separate properties, so they combine instead of replacing
+   * each other. Springy on the way in, like every portfolio button. */
+  transition:
+    translate 0.3s var(--hold-ease-snap),
+    scale 0.15s var(--hold-ease-cancel),
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+
+[data-hold][data-size="sm"] {
+  --hold-height: 32px;
+  --hold-font-size: var(--text-xs, 0.8125rem);
+  --hold-padding: 12px;
+  --hold-gap: 6px;
+  --hold-icon-size: 15px;
+}
+
+[data-hold][data-size="lg"] {
+  --hold-height: 40px;
+  --hold-font-size: var(--text-btn, 0.9375rem);
+  --hold-padding: 20px;
+  --hold-icon-size: 18px;
+}
+
+[data-hold][data-size="xl"] {
+  --hold-height: 56px;
+  --hold-font-size: var(--text-btn, 0.9375rem);
+  --hold-padding: 24px;
+  --hold-icon-size: 22px;
+}
+
+[data-hold][data-variant="secondary"] {
+  --hold-surface: var(--bg-200, #f2f2f2);
+  --hold-hover: var(--bg-300, #e5e5e5);
+  --hold-done: var(--bg-300, #e5e5e5);
+  --hold-border: transparent;
+}
+
+/* ═════ the shared behaviour ═════ */
+
+/* Only a button at rest invites a press. Hover only where hovering exists: on touch it would stick after a tap. */
+@media (hover: hover) {
+  [data-hold][data-state="idle"]:not(:disabled):hover {
+    translate: 0 var(--hold-lift);
+    background: var(--hold-hover);
+  }
+}
+
+[data-hold][data-state="holding"] {
+  scale: var(--hold-pressed-scale);
+}
+
+[data-hold]:is([data-state="holding"], [data-state="armed"], [data-state="confirming"]) {
+  color: var(--hold-tone);
+}
+
+[data-hold][data-state="error"] {
+  color: var(--hold-danger);
 }
 
 [data-hold][data-state="confirming"] {
   cursor: progress;
 }
 
-/* ---- the fill ---- */
+[data-hold][data-state="error"] {
+  animation: hold-shake 0.4s var(--hold-ease-cancel);
+}
 
-[data-hold-part="fill"] {
+[data-hold]:disabled {
+  opacity: var(--hold-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* The icon, in either body. */
+[data-hold-part="icon"] {
+  display: grid;
+  flex: none;
+}
+
+[data-hold-part="icon"] > svg {
+  inline-size: var(--hold-icon-size);
+  block-size: var(--hold-icon-size);
+}
+
+/* ═════ the bar ═════ */
+
+[data-hold="bar"] {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%; /* in a narrow column it shrinks, and the label ends in "…" rather than spilling out */
+  block-size: var(--hold-height);
+  padding-inline: var(--hold-padding);
+  overflow: hidden; /* the fill is clipped to the rounded box */
+  border: 1px solid var(--hold-border);
+  border-radius: var(--hold-radius); /* also keeps the focus ring's shape (the shell's ring would round it to 6px) */
+}
+
+@media (hover: hover) {
+  [data-hold="bar"][data-state="idle"]:not(:disabled):hover {
+    border-color: var(--hold-hover); /* as the playground's .btn: the border melts into the fill */
+  }
+}
+
+[data-hold="bar"][data-state="error"] {
+  border-color: var(--hold-danger);
+}
+
+/* The label, with an optional icon before it: one row, swapped for the check on success. */
+[data-hold="bar"] [data-hold-part="face"] {
+  display: flex;
+  align-items: center;
+  gap: var(--hold-gap);
+  min-inline-size: 0;
+}
+
+[data-hold="bar"] [data-hold-part="content"],
+[data-hold="bar"] [data-hold-part="labels"] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+[data-hold="bar"] [data-hold-label] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-inline-size: 100%;
+  padding-block: 0.15em; /* room for descenders inside the clip */
+}
+
+[data-hold="bar"] [data-hold-part="fill"] {
   position: absolute;
   inset: 0;
   background: var(--hold-fill);
   transform-origin: left; /* grows from the left edge */
   scale: 0 1; /* idle: empty */
+  transition: background-color 0.3s var(--hold-ease-cancel);
 }
 
-[data-hold]:is([data-state="holding"], [data-state="confirming"], [data-state="success"], [data-state="error"])
+[data-hold="bar"]:is([data-state="holding"], [data-state="confirming"], [data-state="success"], [data-state="error"])
   [data-hold-part="fill"] {
   scale: 1 1;
 }
 
-[data-hold][data-state="holding"] [data-hold-part="fill"] {
-  transition: scale var(--hold-duration) linear;
+[data-hold="bar"][data-state="holding"] [data-hold-part="fill"] {
+  transition: scale var(--hold-duration) var(--hold-ease-fill);
 }
 
-[data-hold][data-state="cancelling"] [data-hold-part="fill"] {
-  transition: scale var(--hold-cancel-duration) ease-out;
+[data-hold="bar"][data-state="cancelling"] [data-hold-part="fill"] {
+  transition: scale var(--hold-cancel-duration) var(--hold-ease-cancel);
 }
 
-[data-hold][data-state="error"] [data-hold-part="fill"] {
-  background: var(--hold-fill-error);
+[data-hold="bar"][data-state="success"] [data-hold-part="fill"] {
+  background: var(--hold-done);
 }
 
-/* ---- label and check, stacked in one cell ---- */
+/* Armed: the bar starts full and drains. A keyframe animation, not a transition: a transition only runs between two
+ * states, and here the fill must jump to full and then move. */
+[data-hold="bar"][data-state="armed"] [data-hold-part="fill"] {
+  animation: hold-drain-bar var(--hold-arm-duration) linear forwards;
+}
 
-[data-hold-part="content"] {
+[data-hold="bar"][data-state="confirming"] [data-hold-part="fill"] {
+  animation: hold-busy 0.9s ease-in-out 0.3s infinite alternate;
+}
+
+/* Success: the check replaces the face. The label stays in the accessibility tree (opacity, not visibility), so the
+ * button keeps its name while the check shows; the live region says "Deleted". */
+[data-hold="bar"][data-state="success"] [data-hold-part="face"] {
+  opacity: 0;
+}
+
+/* ═════ the ring ═════ */
+
+[data-hold="ring"] {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--hold-height);
+  block-size: var(--hold-height);
+  flex: none;
+  border-radius: 50%; /* the disc, and the focus ring's shape */
+}
+
+[data-hold="ring"] > :not([data-hold-part="caption"]) {
+  grid-area: 1 / 1;
+}
+
+/* The disc tints while the arc runs, as the bar's fill does: the same red wash, the same clock. */
+[data-hold="ring"]:is([data-state="holding"], [data-state="armed"], [data-state="confirming"], [data-state="error"]) {
+  background: var(--hold-wash);
+}
+
+[data-hold="ring"][data-state="holding"] {
+  transition:
+    translate 0.3s var(--hold-ease-snap),
+    scale 0.15s var(--hold-ease-cancel),
+    background-color var(--hold-duration) var(--hold-ease-fill),
+    color 0.15s;
+}
+
+[data-hold="ring"][data-state="cancelling"] {
+  transition:
+    scale 0.15s var(--hold-ease-cancel),
+    background-color var(--hold-cancel-duration) var(--hold-ease-cancel),
+    color 0.15s;
+}
+
+[data-hold="ring"][data-state="success"] {
+  background: var(--hold-done);
+}
+
+[data-hold-part="ring"] {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  rotate: -90deg; /* a circle's path starts at 3 o'clock; the ring starts at 12 */
+  fill: none;
+  stroke-width: var(--hold-ring-width);
+}
+
+[data-hold-part="track"] {
+  stroke: var(--hold-border);
+  transition: stroke 0.15s;
+}
+
+[data-hold="ring"][data-state="error"] [data-hold-part="track"] {
+  stroke: var(--hold-danger); /* as the bar's border */
+}
+
+[data-hold-part="arc"] {
+  stroke: var(--hold-tone);
+  /* One dash as long as the whole circle (pathLength="1"), then a gap twice as long: pushed out by 1, only gap
+   * shows (empty), with no sliver from rounding. Butt caps at rest: a round cap would leave a dot at 12. */
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+  transition: stroke 0.3s var(--hold-ease-cancel);
+}
+
+/* Away from rest, round caps: the arc gets a soft head while it runs, and a full ring closes with no seam at 12. */
+[data-hold="ring"]:not([data-state="idle"]) [data-hold-part="arc"] {
+  stroke-linecap: round;
+}
+
+[data-hold="ring"]:is([data-state="holding"], [data-state="confirming"], [data-state="success"], [data-state="error"])
+  [data-hold-part="arc"] {
+  stroke-dashoffset: 0;
+}
+
+[data-hold="ring"][data-state="holding"] [data-hold-part="arc"] {
+  transition: stroke-dashoffset var(--hold-duration) var(--hold-ease-fill);
+}
+
+[data-hold="ring"][data-state="cancelling"] [data-hold-part="arc"] {
+  transition: stroke-dashoffset var(--hold-cancel-duration) var(--hold-ease-cancel);
+}
+
+[data-hold="ring"][data-state="success"] [data-hold-part="arc"] {
+  stroke: var(--hold-fg);
+}
+
+[data-hold="ring"][data-state="armed"] [data-hold-part="arc"] {
+  animation: hold-drain-ring var(--hold-arm-duration) linear forwards;
+}
+
+[data-hold="ring"][data-state="confirming"] [data-hold-part="arc"] {
+  animation: hold-busy 0.9s ease-in-out 0.3s infinite alternate;
+}
+
+[data-hold="ring"] [data-hold-part="check"] {
+  inline-size: var(--hold-icon-size);
+  block-size: var(--hold-icon-size);
+}
+
+[data-hold="ring"][data-state="success"] [data-hold-part="icon"] {
+  visibility: hidden;
+}
+
+/* The caption: the labels, under the ring. Visually hidden (still the button's name) until the words matter to
+ * someone looking: armed ("Press again to delete") and failed ("Couldn't delete"), or always with showLabel.
+ * Out of the flow, so showing it never moves anything. */
+[data-hold="ring"] [data-hold-part="caption"] {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  color: var(--hold-caption);
+  font-size: var(--hold-caption-size);
+  pointer-events: none;
+  clip-path: inset(50%);
+  opacity: 0;
+  transition:
+    opacity 0.2s,
+    clip-path 0s 0.2s;
+}
+
+/* Before the ring, as a small bubble: for a ring at the end of a list row. */
+[data-hold="ring"][data-caption="start"] [data-hold-part="caption"] {
+  z-index: 1;
+  inset-block-start: 50%;
+  inset-inline: auto calc(100% + 8px);
+  translate: 0 -50%;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--hold-caption-bg);
+}
+
+[data-hold="ring"]:is([data-show-label], [data-state="armed"], [data-state="error"]) [data-hold-part="caption"] {
+  clip-path: none;
+  opacity: 1;
+  transition: opacity 0.2s;
+}
+
+[data-hold="ring"]:is([data-state="armed"], [data-state="error"]) [data-hold-part="caption"] {
+  color: inherit;
+}
+
+/* ═════ labels, check, status: both bodies ═════ */
+
+[data-hold-part="content"],
+[data-hold-part="labels"] {
   position: relative; /* paints above the fill */
   display: grid;
   place-items: center;
 }
 
-[data-hold-part="label"],
-[data-hold-part="check"] {
+[data-hold-part="content"] > *,
+[data-hold-label] {
   grid-area: 1 / 1;
 }
 
+/* visibility (not display) keeps every label in the layout, so the button never changes size. Which one shows:
+ *   armed                      "Press again to delete"
+ *   error                      "Couldn't delete"
+ *   any other, from a pointer  "Hold to delete"
+ *   any other, from a keyboard "Press twice to delete" */
+[data-hold-label] {
+  visibility: hidden;
+}
+
+[data-hold][data-state="armed"] [data-hold-label="armed"],
+[data-hold][data-state="error"] [data-hold-label="failed"],
+[data-hold][data-input="pointer"]:not([data-state="armed"], [data-state="error"]) [data-hold-label="hold"],
+[data-hold][data-input="keyboard"]:not([data-state="armed"], [data-state="error"]) [data-hold-label="press"] {
+  visibility: visible;
+}
+
 [data-hold-part="check"] {
-  width: 1.25em;
-  height: 1.25em;
+  inline-size: 1.15em;
+  block-size: 1.15em;
   fill: none;
   stroke: currentcolor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  visibility: hidden; /* takes no turn until success */
-}
-
-/* visibility (not display) keeps both in the layout, so the button keeps the label's size. */
-[data-hold][data-state="success"] [data-hold-part="label"] {
   visibility: hidden;
 }
 
 [data-hold][data-state="success"] [data-hold-part="check"] {
   visibility: visible;
+}
+
+/* The check draws itself: one dash as long as the path (pathLength="1"), offset by its whole length, then to 0. */
+[data-hold-part="check"] path {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1;
+}
+
+[data-hold][data-state="success"] [data-hold-part="check"] path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.35s var(--hold-ease-cancel) 0.05s;
+}
+
+/* The live region next to the button: heard, never seen. */
+[data-hold-part="status"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ═════ motion ═════ */
+
+@keyframes hold-drain-bar {
+  from {
+    scale: 1 1;
+  }
+  to {
+    scale: 0 1;
+  }
+}
+
+@keyframes hold-drain-ring {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes hold-busy {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@keyframes hold-shake {
+  20% {
+    translate: -3px 0;
+  }
+  45% {
+    translate: 3px 0;
+  }
+  70% {
+    translate: -2px 0;
+  }
+  90% {
+    translate: 1px 0;
+  }
+}
+
+/* ═════ dark: the playground's variables switch by themselves; only our own red needs a lighter shade ═════ */
+
+:where(.dark) [data-hold] {
+  --hold-danger: #ff8a80;
+  --hold-tint: 16%;
+}
+
+/* ═════ theme "shadcn": the project's own variables (after the dark block: same specificity, so it wins there too;
+ * shadcn's .dark switches its variables, nothing to do here) ═════ */
+
+[data-hold][data-hold-theme="shadcn"] {
+  --hold-fg: var(--foreground);
+  --hold-caption: var(--muted-foreground);
+  --hold-border: var(--input);
+  --hold-hover: var(--accent);
+  --hold-done: var(--muted);
+  --hold-caption-bg: var(--secondary);
+  --hold-tint: 12%;
+  --hold-danger: var(--destructive);
+}
+
+/* tone "neutral": the hold tints in the text colour of whichever theme is on (after the themes, so it wins). */
+[data-hold][data-tone="neutral"] {
+  --hold-tone: var(--hold-fg);
+}
+
+/* shadcn's secondary button: its own surface and text colours. */
+[data-hold][data-hold-theme="shadcn"][data-variant="secondary"] {
+  --hold-surface: var(--secondary);
+  --hold-fg: var(--secondary-foreground);
+  --hold-border: transparent;
+  --hold-hover: color-mix(in oklab, var(--secondary) 80%, var(--foreground));
+  --hold-done: var(--accent);
+}
+
+/* ═════ reduced motion (fork 4, A): progress stays, in steps; everything decorative goes ═════ */
+
+@media (prefers-reduced-motion: reduce) {
+  [data-hold] {
+    --hold-ease-fill: steps(var(--hold-reduced-steps), end);
+    --hold-pressed-scale: 1;
+    --hold-lift: 0px;
+  }
+  [data-hold][data-state="error"],
+  [data-hold] [data-hold-part]:is([data-hold-part="fill"], [data-hold-part="arc"]) {
+    animation-name: none; /* no shake, no breathing */
+  }
+  /* …but the armed drain is progress too: keep it, stepped. */
+  [data-hold="bar"][data-state="armed"] [data-hold-part="fill"] {
+    animation: hold-drain-bar var(--hold-arm-duration) steps(var(--hold-reduced-steps), end) forwards;
+  }
+  [data-hold="ring"][data-state="armed"] [data-hold-part="arc"] {
+    animation: hold-drain-ring var(--hold-arm-duration) steps(var(--hold-reduced-steps), end) forwards;
+  }
+  /* The slide back is decoration (the release already said "cancelled"): instant. */
+  [data-hold="bar"][data-state="cancelling"] [data-hold-part="fill"],
+  [data-hold="ring"][data-state="cancelling"] [data-hold-part="arc"],
+  [data-hold="ring"][data-state="cancelling"],
+  [data-hold][data-state="success"] [data-hold-part="check"] path {
+    transition: none;
+  }
 }
