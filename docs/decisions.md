@@ -507,6 +507,8 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
 - **Success (6):** a check for 800ms; failure shows "Couldn't …" and a red border.
 - **Look:** the portfolio `.btn` for the bar, a 56px ring for the icon-only body; colours from the shell's variables
   with raw fallbacks; one own colour, `--hold-danger` (#b71c1c light, 4.9:1 on its tint over the stage; #ff8a80 dark).
+- **Install command** moved from the notification center demo to `~/design-system` (`<InstallCommand name>`, styles in
+  `portfolio.css`), so every component demo shows the same one.
 - **Sizes and theme (later):** `size` sm / md / lg = 32 / 36 / 40px, so sm matches the playground's `.btn` exactly and
   md matches shadcn's default button; the ring is as tall as the bar (xl 56px for heroes). `theme="shadcn"` maps to a
   shadcn project's variables, as the notification center does. The bar and the ring share one interaction language.

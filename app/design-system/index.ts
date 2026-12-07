@@ -1,5 +1,6 @@
 export { CopyEmail } from "./CopyEmail";
 export { cx } from "./cx";
+export { InstallCommand } from "./InstallCommand";
 export {
   ArrowLeft,
   ArrowRight,

@@ -1,8 +1,8 @@
 import { useMemo, useRef } from "react";
 import "./notification-center/tokens.css";
 import "./notification-center/styles.css";
+import { InstallCommand } from "~/design-system";
 import { CheckIcon, ReplyIcon, RetryIcon } from "./demo-icons";
-import { InstallCommand } from "./install-command";
 import {
   NotificationCenter,
   NotificationClearAll,
@@ -54,7 +54,7 @@ export default function Demo() {
           <button type="button" className="chip" onClick={send}>
             Send notification
           </button>
-          <InstallCommand />
+          <InstallCommand name="notification-center" />
         </div>
       </div>
     </div>
