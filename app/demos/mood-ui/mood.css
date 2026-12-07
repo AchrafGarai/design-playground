@@ -66,7 +66,7 @@
 [data-demo="mood-ui"] .shadcn-theme .m-canvas :is(*, *::before, *::after) {
   transition-property: background-color, color, border-color, border-radius, fill, stroke, opacity, box-shadow;
   transition-duration: 450ms;
-  transition-timing-function: ease;
+  transition-timing-function: var(--ease-out);
 }
 
 /* ── Character: shape, border, texture, button text ───────────────────
@@ -369,7 +369,7 @@
 
 /* Each new config replays the entrance, rippling across the columns. */
 [data-demo="mood-ui"] .m-item {
-  animation: m-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: m-in 650ms var(--ease-spring) both;
   animation-delay: calc(var(--i, 0) * 45ms);
 }
 @keyframes m-in {
@@ -382,7 +382,7 @@
 
 /* While the model thinks, the canvas breathes. */
 [data-demo="mood-ui"] .shadcn-theme[data-busy] .m-item {
-  animation: m-breathe 1.8s ease-in-out infinite;
+  animation: m-breathe 1.8s var(--ease-loop) infinite;
   animation-delay: calc(var(--i, 0) * 90ms);
 }
 @keyframes m-breathe {
@@ -476,8 +476,8 @@
     linear-gradient(#000 0 0);
   mask-composite: exclude;
   opacity: 0;
-  transition: opacity 400ms ease;
-  animation: m-spin 3.2s linear infinite;
+  transition: opacity 400ms var(--ease-out);
+  animation: m-spin 3.2s var(--ease-clock) infinite;
   pointer-events: none;
 }
 [data-demo="mood-ui"] .m-prompt[data-focused]::before {
@@ -497,7 +497,7 @@
   background: radial-gradient(closest-side, rgb(47 139 255 / 0.45), transparent);
   filter: blur(18px);
   opacity: 0;
-  transition: opacity 500ms ease;
+  transition: opacity 500ms var(--ease-out);
   pointer-events: none;
 }
 [data-demo="mood-ui"] .m-prompt[data-busy]::after {
@@ -529,7 +529,7 @@
 [data-demo="mood-ui"] .m-spinner {
   border: 2px solid rgb(17 17 19 / 0.2);
   border-top-color: #111113;
-  animation: m-rotate 700ms linear infinite;
+  animation: m-rotate 700ms var(--ease-clock) infinite;
 }
 [data-demo="mood-ui"] .m-prompt[data-busy] .m-send {
   background: #f5f5f7;

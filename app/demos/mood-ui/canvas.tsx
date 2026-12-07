@@ -31,7 +31,7 @@ export function Canvas({
     const w = world.current;
     const v = viewport.current;
     if (!w || !v) return;
-    w.style.transition = animate ? "transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1)" : "";
+    w.style.transition = animate ? "transform 450ms var(--ease-out)" /* a big surface: no bounce */ : "";
     w.style.transform = `translate3d(${next.x}px, ${next.y}px, 0) scale(${next.k})`;
     // The dot grid moves and scales with the world.
     const step = 24 * next.k;

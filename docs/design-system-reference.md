@@ -57,7 +57,8 @@ Tailwind utilities: `bg-bg`, `bg-bg-100…300`, `text-fg`, `text-contrast`, `tex
 - **Contact block**: orb, title, one line, copy email, faint static accent glow behind.
 
 ## Motion
-- Easings: `--ease-out`, `--ease-spring` (gentle overshoot), `--ease-snap` (springy lift).
+- Easings: `--ease-out`, `--ease-spring` (gentle overshoot), `--ease-snap` (springy lift). Playground adds
+  `--ease-clock` (linear) and `--ease-loop` (idle breathing); which one goes where is in design-decisions §3.
 - `lift`: −1px on hover with snap, 0.97 scale on press. `.rise` hero stagger (70ms). `.reveal` on scroll (CSS only).
 - Theme switch crossfades colours for 300ms. Page changes crossfade in 0.22s (view transitions).
 - Everything collapses under `prefers-reduced-motion`.

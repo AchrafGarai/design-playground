@@ -569,3 +569,15 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
 - **Empty state, no flicker:** your report: "deploy all" flickered on reaching the empty state. The rows folded, then
   the footer and the empty state swapped in one frame, so the centred card jumped. Now the footer folds with the last
   rows and the empty state unfolds in the same 300ms: one smooth height change (measured: no frame over 5px).
+
+## 32. One motion feel across the site
+
+- **Report:** some things bounced, others were linear or used the browser's `ease`: the site didn't feel like one hand.
+- **Found:** the design system had three curves, but four strays sat beside them (browser `ease`/`ease-out`
+  keywords, mood-ui's own curve and Motion spring, the notification center's own ease-out).
+- **Options:** keep springy and unify; go calm (no overshoot anywhere). **Picked:** springy, unified (your call).
+- **Rule** (the notification center's roles, made site-wide): small things that move spring; big surfaces, size
+  changes, fades and colours ease out; progress and spinners run on the clock (linear); idle breathing loops.
+  Two tokens added (`--ease-clock`, `--ease-loop`), `motion.ts` for Motion, and a test that fails on any other curve.
+- **Changed feel:** mood-ui's bar and cards now spring on the site's curve; its canvas pan settles without a bounce;
+  the notification center's fades use the site's ease-out (its §5 "true ease-out" is superseded). Its springs stay.

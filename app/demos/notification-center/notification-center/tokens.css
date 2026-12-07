@@ -85,8 +85,9 @@
   --nc-stagger: 40ms; /* dismiss-all; the portfolio's 70ms hero stagger is too slow for 20 items */
 
   /* motion: easings */
-  --nc-ease-out: cubic-bezier(0, 0, 0.2, 1); /* true ease-out (decisions §5) */
-  --nc-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  /* the host's curves when there are some (one feel across the site), stock ones otherwise */
+  --nc-ease-out: var(--ease-out, cubic-bezier(0.4, 0, 0.2, 1));
+  --nc-ease-in-out: var(--ease-out, cubic-bezier(0.4, 0, 0.2, 1));
 
   /* motion: springs (tools/spring.mjs <stiffness> <damping>). A spring is a curve + the time it takes to settle. */
   /* stiffness 500, damping 32 (ζ 0.72): 3.7% overshoot. Responding: reflow, swipe return, panel opening. */

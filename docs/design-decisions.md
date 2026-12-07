@@ -82,6 +82,11 @@ Checked in both themes by `tests/unit/contrast.test.ts` from `contrast-pairs.ts`
 - Dark theme passes every pair the shell uses (fg 7.3:1, secondary 5.8:1, accent 8.25:1 on bg).
 - Focus: the portfolio's 2px accent ring with the `focus-in` animation, never removed.
 - Sound is opt-in, off by default. The `AudioContext` starts only from a user gesture.
+- **Motion: one feel, springy.** The curve follows what moves, never the author's taste: a small thing moving
+  (lift, slide, pop in, a press letting go) springs (`--ease-spring`, `--ease-snap`); a big surface or a size change
+  (panel, drawer, canvas, height) and every fade or colour change use `--ease-out`, no bounce; anything that tracks
+  time or scroll (progress, spinners, scroll reveal) uses `--ease-clock` (linear, so it tells the true pace); idle
+  breathing uses `--ease-loop`. Motion (JS) takes the same curves from `motion.ts`. No other curve anywhere (tested).
 - Reduced motion: animations and transitions collapse, the orb stops swirling, view transitions are disabled.
 
 ## 4. Theme

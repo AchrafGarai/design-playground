@@ -2,14 +2,14 @@
 // playground's dark tokens for this subtree only), with the Orb, round suggestion chips and a round submit button.
 import { AnimatePresence, m } from "motion/react";
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { Orb } from "~/design-system";
+import { ease, Orb, springMove } from "~/design-system";
 import { fontFamily } from "./fonts";
 import type { Fix } from "./guard";
 import { hexOf } from "./palette";
 import { MAX_WORDS, normaliseMood, type ShadcnTheme, themeToCss } from "./schema";
 
 const SUGGESTIONS = ["Dragon fire", "Premium minimal", "Premium fashion", "Autumn café", "Samurai ink"];
-const spring = { type: "spring", stiffness: 420, damping: 30 } as const;
+const spring = springMove; // the site's spring curve, so the bar moves like everything else
 
 /** Keeps at most MAX_WORDS words (a trailing space is allowed so the next word can be typed). */
 function limitWords(value: string): string {
@@ -283,7 +283,7 @@ export function PromptBar({
         <m.span
           className="grid size-9 shrink-0 place-items-center"
           animate={busy ? { scale: [1, 1.12, 1], rotate: [0, 8, 0] } : { scale: 1, rotate: 0 }}
-          transition={busy ? { duration: 1.4, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" } : spring}
+          transition={busy ? { duration: 1.4, repeat: Number.POSITIVE_INFINITY, ease: ease.loop } : spring}
         >
           <Orb size="sm" className={busy ? "m-orb-busy" : undefined} />
         </m.span>

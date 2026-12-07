@@ -21,10 +21,18 @@
   --media-card: #f6f6f6; /* card behind demo stages */
   --raised: #fff; /* a surface lifted off the stage (.card): lighter than what it sits on, in both themes */
 
-  /* motion */
+  /* motion: one feel, springy. Pick the curve by what moves (docs/design-decisions.md, Motion):
+   * - a small thing moves (lift, slide, pop in, a press letting go): spring or snap, the overshoot is the signature;
+   * - a big surface moves or something changes size (panel, drawer, canvas, height): ease-out, no bounce;
+   * - a fade or a colour change: ease-out;
+   * - it tracks time or scroll (progress, spinners, scroll reveal): clock, so it doesn't lie about the pace;
+   * - it breathes forever (idle pulse): loop.
+   * Motion (JS) reads the same curves from motion.ts (tested to match). */
   --ease-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.4, 0, 0.2, 1.8); /* gentle overshoot */
   --ease-snap: cubic-bezier(0.4, 0, 0.2, 2.4); /* springy lift */
+  --ease-clock: linear;
+  --ease-loop: cubic-bezier(0.4, 0, 0.6, 1);
 
   /* layout */
   --container: 700px;
@@ -118,6 +126,10 @@
   --spacing-sidebar: var(--sidebar-width);
   --spacing-header: var(--header-height);
 
+  --ease-out: var(--ease-out);
   --ease-spring: var(--ease-spring);
   --ease-snap: var(--ease-snap);
+  --ease-clock: var(--ease-clock);
+  --ease-loop: var(--ease-loop);
+  --default-transition-timing-function: var(--ease-out); /* transition-colors & co. */
 }

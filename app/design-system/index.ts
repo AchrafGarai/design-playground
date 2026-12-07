@@ -16,6 +16,7 @@ export {
   MenuIcon,
   UserIcon,
 } from "./icons";
+export { ease, springMove } from "./motion";
 export { Orb } from "./Orb";
 export { SoundToggle } from "./SoundToggle";
 export { ThemeToggle } from "./ThemeToggle";
