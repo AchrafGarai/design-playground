@@ -594,3 +594,5 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
 - **Picked:** one dot everywhere (sidebar, the demo's toolbar, the home list): ready is the orb's blue with a faint
   ring of it, work in progress a hollow grey ring. The word stays for screen readers and in the tooltip; the About
   panel still spells it out. Contrast: blue on bg and bg-100 checked as UI (3:1) in both themes.
+- **Then:** every demo is ready, so the sidebar's dot said nothing. It now marks the page you're on (the blue dot),
+  and nowhere else in the sidebar; the toolbar and the home list keep the status dot.

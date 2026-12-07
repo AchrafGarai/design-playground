@@ -635,8 +635,13 @@
     background: var(--accent);
     box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 22%, transparent);
   }
-  .side-row .status-dot {
+  /* In the sidebar the dot marks the page you're on, not a status. */
+  .side-current-dot {
     margin-left: auto;
+    visibility: hidden;
+  }
+  .side-row[aria-current="page"] .side-current-dot {
+    visibility: visible;
   }
   /* Small quiet icon buttons in the sidebar footer. */
   .side-icon {

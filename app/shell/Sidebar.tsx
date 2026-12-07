@@ -5,7 +5,7 @@ import { demos } from "~/lib/registry";
 import { AUTHOR } from "~/lib/site";
 
 /**
- * Minimal, macOS-style projects sidebar: mark, project rows with a status dot, author.
+ * Minimal, macOS-style projects sidebar: mark, project rows (a blue dot on the current one), author.
  * Site nav and toggles live in the top bar. Static on md+, a drawer on mobile.
  */
 export function Sidebar({ drawer = false, onClose }: { drawer?: boolean; onClose?: () => void }) {
@@ -74,12 +74,8 @@ export function Sidebar({ drawer = false, onClose }: { drawer?: boolean; onClose
             <li key={demo.slug}>
               <NavLink to={`/p/${demo.slug}`} viewTransition onClick={onClose} className="side-row">
                 <span className="min-w-0 truncate">{demo.title}</span>
-                <span
-                  className="status-dot"
-                  data-status={demo.status}
-                  title={demo.status === "wip" ? "Work in progress" : "Ready"}
-                />
-                <span className="sr-only">{demo.status === "wip" ? "(work in progress)" : "(ready)"}</span>
+                {/* The blue dot marks the page you're on (shown by CSS on aria-current); the link already says so. */}
+                <span className="status-dot side-current-dot" data-status="ready" aria-hidden="true" />
               </NavLink>
             </li>
           ))}
