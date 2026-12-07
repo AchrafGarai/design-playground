@@ -4,7 +4,17 @@
  *   text → 4.5:1   large → 3:1 (≥24px, or ≥18.66px bold)   ui → 3:1 (focus ring, icons)
  */
 export type ContrastKind = "text" | "large" | "ui";
-export type Role = "bg" | "bg-100" | "bg-200" | "bg-300" | "fg" | "contrast" | "secondary" | "accent" | "mute";
+export type Role =
+  | "bg"
+  | "raised"
+  | "bg-100"
+  | "bg-200"
+  | "bg-300"
+  | "fg"
+  | "contrast"
+  | "secondary"
+  | "accent"
+  | "mute";
 
 export const contrastPairs: Array<{ fg: Role; bg: Role; kind: ContrastKind; where: string }> = [
   { fg: "fg", bg: "bg", kind: "text", where: "body text" },
@@ -19,6 +29,9 @@ export const contrastPairs: Array<{ fg: Role; bg: Role; kind: ContrastKind; wher
   { fg: "contrast", bg: "bg-300", kind: "text", where: "floating nav hover, chip hover" },
   { fg: "secondary", bg: "bg-100", kind: "ui", where: "ghost icons on the demo stage (media-card = bg-100)" },
   { fg: "secondary", bg: "bg-100", kind: "text", where: "demo status label on the stage" },
+  { fg: "fg", bg: "raised", kind: "text", where: "body text on a .card" },
+  { fg: "contrast", bg: "raised", kind: "text", where: "titles on a .card" },
+  { fg: "secondary", bg: "raised", kind: "text", where: "labels and meta on a .card" },
   { fg: "bg", bg: "contrast", kind: "text", where: "pressed button, active chip, skip link" },
   { fg: "accent", bg: "bg", kind: "ui", where: "focus ring" },
   { fg: "secondary", bg: "bg", kind: "ui", where: "icon buttons (theme, sound, arrows)" },

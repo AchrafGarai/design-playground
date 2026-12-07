@@ -184,6 +184,45 @@
     opacity: 0.88;
   }
 
+  /* Secondary button: a soft filled surface and no hairline, for a row of quiet actions (shadcn's "secondary").
+   * Same size, type and motion as .btn. Pair with .btn-pill for a fully rounded one. */
+  .btn-secondary {
+    border-color: transparent;
+    background: var(--bg-200);
+  }
+  .btn-secondary:hover {
+    border-color: transparent;
+    background: var(--bg-300);
+  }
+  .btn-pill {
+    border-radius: 999px;
+  }
+
+  /* Card: a surface lifted off the stage or page: page background, hairline, the one soft shadow. */
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--raised); /* lighter than the stage in light AND dark: a card is always above it */
+    box-shadow: var(--shadow-soft);
+  }
+
+  /* A list inside a .card: rows separated by hairlines that run edge to edge (the card has no padding of its own),
+   * no hover dimming (that's .rows, for links). The row holding keyboard focus is tinted, so arrowing through the
+   * list always shows where you are. */
+  .card-list > li {
+    border-top: 1px solid var(--line);
+  }
+  .card-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    transition: background-color 0.2s;
+  }
+  .card-list > li:has(:focus-visible) .card-row {
+    background: var(--bg-100);
+  }
+
   /* Quiet 32px icon button (theme, sound, prev/next). */
   .icon-btn {
     position: relative;

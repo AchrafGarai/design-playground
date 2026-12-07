@@ -47,6 +47,14 @@ How the portfolio style (`docs/design-system-reference.md`) is applied to the pl
 - **Shadows**: one token, `--shadow-soft` (two tight, low-opacity layers; slightly stronger in dark so it still reads),
   for everything that floats: floating nav, toolbar pills, info popover, drawer. The orb's inner glow and outer shadow are much lighter
   than the portfolio's. No large, blurry shadows anywhere.
+- **Card, secondary and pill buttons** (`.card`, `.btn-secondary`, `.btn-pill`): a lifted surface (`--raised`: white
+  in light, a step lighter than the stage in dark, so a card always sits above it; `line` hairline, 20px radius,
+  `--shadow-soft`), a filled quiet button (`bg-200`, no hairline, `bg-300` on hover) and a
+  fully rounded one. Added for component demos that show a real screen (hold to confirm's project list), so their UI
+  comes from the design system rather than one-off styles. (A card on `--bg` looked sunk in dark mode, where
+  `--bg` is darker than the stage: hence `--raised`.)
+- **Card list** (`.card-list` > `li` > `.card-row`): rows inside a `.card`, hairlines edge to edge (the card has no
+  padding), no hover dimming (that's `.rows`, for link lists), and the row holding keyboard focus tinted `bg-100`.
 - **Shortcut keys** shown as small bordered `kbd`s (10px) that always repeat a visible label.
 - **Performance stats**: 11px secondary text on a translucent background, bottom right, no border. Never interactive.
 

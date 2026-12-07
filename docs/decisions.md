@@ -514,3 +514,11 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
   shadcn project's variables, as the notification center does. The bar and the ring share one interaction language.
 - **Pills and variants (later):** every hold bar is a pill; `variant="secondary"` (filled, no hairline) for rows of
   quiet buttons, next to `.btn` made secondary with utilities in the demo (the shell's `.btn` is unchanged).
+- **Raised card (later):** your note: in dark mode the card looked below the stage (`--bg` #18181a under the stage's
+  #1c1c1f). Added the `--raised` token (white light, `hsl(240 3% 14%)` dark, under `bg-200` so secondary buttons
+  still read on it) and its text pairs to `contrast-pairs.ts`.
+- **Dark hairline (later):** your value: dark `--line` is `rgb(73 73 73 / 40%)` (was `rgb(125 125 125 / 40%)`),
+  shell-wide; `--line-strong` unchanged.
+- **Simpler cards (later):** your note: no row numbers, dividers edge to edge. The portfolio's `.rows` (a link list:
+  inset hairlines, siblings dim on hover) gave way to a new `.card-list` in the design system: full-width hairlines,
+  no dimming, the focused row tinted so arrowing shows where you are. Meta lines shortened.
