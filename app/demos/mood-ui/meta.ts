@@ -7,6 +7,6 @@ export const meta = {
     "Type a mood, an AI proposes a theme, the design system keeps it accessible, and the interface morphs live.",
   tags: ["ai", "design-system", "motion"],
   order: 1,
-  status: "wip",
+  status: "ready",
   ogImage: "/og/mood-ui.png",
 } satisfies DemoMeta;

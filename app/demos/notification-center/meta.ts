@@ -7,5 +7,5 @@ export const meta = {
     "A persistent, stackable, expandable notification surface in the corner, with motion and themes driven by tokens.",
   tags: ["component", "motion", "accessibility"],
   order: 3,
-  status: "wip",
+  status: "ready",
 } satisfies DemoMeta;
