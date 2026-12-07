@@ -27,6 +27,15 @@ const items = [
     dir: "app/demos/notification-center/notification-center",
     dependencies: ["radix-ui", "class-variance-authority", "clsx", "tailwind-merge"],
   },
+  {
+    name: "hold-to-confirm",
+    title: "Hold to confirm",
+    description:
+      "Press and hold to confirm a destructive action, instead of a dialog: a bar or a round icon-only ring on one " +
+      "headless hook. Pointer capture with a cancel zone, press twice from a keyboard, async confirm, plain CSS tokens.",
+    dir: "app/demos/hold-to-confirm/hold-to-confirm",
+    dependencies: [],
+  },
 ];
 
 /** Every shared hook is published; each needs a one-line description here. */

@@ -13,7 +13,10 @@ export function composeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
   };
 }
 
-export function mergeProps<A extends AnyProps, B extends AnyProps>(ours: A, theirs?: B): A & B {
+// `object`, not `AnyProps`: typed props (React.ButtonHTMLAttributes…) have no index signature, so they wouldn't fit.
+export function mergeProps<A extends object, B extends object>(oursIn: A, theirsIn?: B): A & B {
+  const ours = oursIn as AnyProps;
+  const theirs = theirsIn as AnyProps | undefined;
   if (!theirs) return ours as A & B;
   const out: AnyProps = { ...ours, ...theirs };
   for (const key of Object.keys(ours)) {

@@ -494,3 +494,44 @@ names are options; `use-swipe` and `use-line-clamp` gained them). A unit test ho
 - Component-specific hooks stay with the component: `use-exit` (the card's `--nc-exit-*` choreography), `use-unread`
   (the store), and the two composers.
 
+
+## 31. Hold to confirm: one hook, two bodies, forks decided
+
+A press-and-hold button for destructive actions (`app/demos/hold-to-confirm`), published as `/r/hold-to-confirm.json`.
+The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, as decided:
+- **Leaving mid-hold (1):** pointer capture plus a 40px cancel zone. **Progress (3):** a CSS transition plus a timer of
+  the same length; the live state in a ref so confirm fires once. **Cancel (7):** slide back over a third of the hold.
+- **Keyboard (2):** press twice (arm, then confirm), disarmed by Esc, blur or 3s. Told apart by `click.detail === 0`.
+- **Screen reader (5):** silent while filling; a live region beside the button announces armed, done, failed.
+- **Reduced motion (4):** progress in 4 steps; decoration (slide back, lift, shake, drawing) goes.
+- **Success (6):** a check for 800ms; failure shows "Couldn't …" and a red border.
+- **Look:** the portfolio `.btn` for the bar, a 56px ring for the icon-only body; colours from the shell's variables
+  with raw fallbacks; one own colour, `--hold-danger` (#b71c1c light, 4.9:1 on its tint over the stage; #ff8a80 dark).
+- **Install command** moved from the notification center demo to `~/design-system` (`<InstallCommand name>`, styles in
+  `portfolio.css`), so every component demo shows the same one.
+- **Sizes and theme (later):** `size` sm / md / lg = 32 / 36 / 40px, so sm matches the playground's `.btn` exactly and
+  md matches shadcn's default button; the ring is as tall as the bar (xl 56px for heroes). `theme="shadcn"` maps to a
+  shadcn project's variables, as the notification center does. The bar and the ring share one interaction language.
+- **Pills and variants (later):** every hold bar is a pill; `variant="secondary"` (filled, no hairline) for rows of
+  quiet buttons, next to `.btn` made secondary with utilities in the demo (the shell's `.btn` is unchanged).
+- **The demo is a real case (later):** a project list built only from design-system primitives (`.card`, `.rows`,
+  `label`, `.btn-secondary`, `.btn-pill`, colour roles), so a change to the playground's design system changes it too.
+- **Deploy, not delete (later):** your call: holding to delete a project felt too risky to showcase. **Options:**
+  send invoices, publish drafts, approve requests, deploy releases. **Picked (you):** deploy releases. Red for a
+  deploy would say "danger", so the component gained `tone="neutral"` (the hold in the text colour; errors stay red).
+- **Raised card (later):** your note: in dark mode the card looked below the stage (`--bg` #18181a under the stage's
+  #1c1c1f). Added the `--raised` token (white light, `hsl(240 3% 14%)` dark, under `bg-200` so secondary buttons
+  still read on it) and its text pairs to `contrast-pairs.ts`.
+- **Dark hairline (later):** your value: dark `--line` is `rgb(73 73 73 / 40%)` (was `rgb(125 125 125 / 40%)`),
+  shell-wide; `--line-strong` unchanged.
+- **A keyboard list (later):** your question: arrows between rows, Enter twice to act. **Picked:** the rings, not the
+  rows, are the roving items (the ring is the only thing a row does; a focusable row would be a stop with nothing to
+  do), with the shared `useRovingFocus`. Focus follows removals (next row, else previous, else the empty state's
+  button), and the keys are shown in the card header, since nobody tries arrows they don't know about.
+- **Simpler cards (later):** your note: no row numbers, dividers edge to edge. The portfolio's `.rows` (a link list:
+  inset hairlines, siblings dim on hover) gave way to a new `.card-list` in the design system: full-width hairlines,
+  no dimming, the focused row tinted so arrowing shows where you are. Meta lines shortened.
+- **Deploy icon and a style switch (later):** your notes: the up arrow read as "upload", so the deploy icon became a
+  rocket, then (your call: "not the one") a paper plane (Lucide's "send", ISC). A Secondary / Outline chip pair was tried, then removed with the
+  duration chips (your call): under the card only "Make it fail" stays. Row text down to 14 / 12px, like the footer.
+  The demo's holds are back to the component's default, `outline` (your call, after seeing both).

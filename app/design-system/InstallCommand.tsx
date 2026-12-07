@@ -2,14 +2,12 @@
 // (dark glass, hairline ring, a light that travels around the edge, a bright white button), just much smaller.
 import { useEffect, useState } from "react";
 import { useHydrated } from "~/lib/useHydrated";
-import "./install-command.css";
 
-/** The shadcn registry this site publishes (scripts/build-registry.mjs). The origin is only known in the browser. */
-const PATH = "/r/notification-center.json";
-
-export function InstallCommand() {
+/** `name`: the registry item (scripts/build-registry.mjs), e.g. "notification-center". The origin is only known in
+ *  the browser, so the command is completed after hydration. */
+export function InstallCommand({ name }: { name: string }) {
   const hydrated = useHydrated();
-  const command = `npx shadcn@latest add ${hydrated ? window.location.origin : ""}${PATH}`;
+  const command = `npx shadcn@latest add ${hydrated ? window.location.origin : ""}/r/${name}.json`;
 
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -28,19 +26,19 @@ export function InstallCommand() {
   };
 
   return (
-    <div className="nc-install" data-copied={copied || undefined}>
-      <span className="nc-install-prompt" aria-hidden="true">
+    <div className="install-command" data-copied={copied || undefined}>
+      <span className="install-command-prompt" aria-hidden="true">
         $
       </span>
       <input
-        className="nc-install-field"
+        className="install-command-field"
         readOnly
         value={command}
         aria-label="Install command"
         spellCheck={false}
         onFocus={(e) => e.currentTarget.select()}
       />
-      <button type="button" className="nc-install-copy" onClick={copy}>
+      <button type="button" className="install-command-copy" onClick={copy}>
         {copied ? "Copied" : "Copy"}
       </button>
       <span role="status" className="sr-only">
