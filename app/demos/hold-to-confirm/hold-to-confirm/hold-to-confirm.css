@@ -15,6 +15,7 @@
  *   data-hold-theme  shadcn (default: the project's own shadcn/ui variables, so it follows the user's theme) ·
  *                    portfolio (the playground's tokens and its blue; what the playground's demos use)
  *
+ * Halo: while holding, the ring grows (1.2× with a mouse, 1.6× on touch, past the finger); its touch area is 44px.
  * Reduced motion: progress stays, in 4 steps; the slide back, lift, squeeze, shake, breathing and drawing go. */
 
 [data-hold] {
@@ -22,9 +23,10 @@
   --hold-duration: 1500ms;
   --hold-cancel-duration: 500ms;
   --hold-arm-duration: 3000ms;
-  --hold-ease-fill: linear;
+  --hold-ease-fill: var(--ease-clock, linear); /* the fill is the clock */
   --hold-ease-cancel: var(--ease-out, cubic-bezier(0.4, 0, 0.2, 1));
   --hold-ease-snap: var(--ease-snap, cubic-bezier(0.4, 0, 0.2, 2.4));
+  --hold-ease-loop: var(--ease-loop, cubic-bezier(0.4, 0, 0.6, 1));
   --hold-reduced-steps: 4;
   --hold-lift: -1px;
   --hold-pressed-scale: 0.96;
@@ -147,7 +149,7 @@
 
 /* Waiting for onConfirm: the progress breathes, after a moment (a fast action never flickers). */
 [data-hold][data-state="confirming"] :is([data-hold-part="fill"], [data-hold-part="arc"]) {
-  animation: hold-busy 0.9s ease-in-out 0.15s infinite alternate;
+  animation: hold-busy 0.9s var(--hold-ease-loop) 0.15s infinite alternate;
 }
 
 [data-hold-part="icon"] {
@@ -229,7 +231,7 @@
 
 /* Armed: full, then drains. A keyframe animation: a transition can't jump to full and then move. */
 [data-hold="bar"][data-state="armed"] [data-hold-part="fill"] {
-  animation: hold-drain-bar var(--hold-arm-duration) linear forwards;
+  animation: hold-drain-bar var(--hold-arm-duration) var(--hold-ease-fill) forwards;
 }
 
 [data-hold="bar"][data-state="success"] [data-hold-part="fill"] {
@@ -325,7 +327,7 @@
 }
 
 [data-hold="ring"][data-state="armed"] [data-hold-part="arc"] {
-  animation: hold-drain-ring var(--hold-arm-duration) linear forwards;
+  animation: hold-drain-ring var(--hold-arm-duration) var(--hold-ease-fill) forwards;
 }
 
 [data-hold="ring"][data-state="success"] [data-hold-part="arc"] {
@@ -380,6 +382,46 @@
 [data-hold="ring"]:is([data-state="armed"], [data-state="confirming"], [data-state="error"])
   [data-hold-part="caption"] {
   color: inherit;
+}
+
+/* ═════ the halo: the held ring grows so its progress reads ═════ */
+
+/* A 32px ring with a thin arc is easy to miss. While holding, the ring (track and arc) grows into a halo, so the
+ * progress is plain to see. The button keeps its size, so nothing moves; the halo draws over its neighbours for the
+ * moment of the hold. With a mouse it's a nudge (1.2×), the cursor hides nothing; on touch it grows past the
+ * fingertip (1.6×, below). It springs in like everything that moves, and eases back when let go. */
+[data-hold] {
+  --hold-halo-scale: 1.2;
+}
+
+[data-hold="ring"][data-state="holding"] {
+  z-index: 2; /* the halo above the rows around it */
+}
+
+[data-hold-part="ring"] {
+  transition: scale 0.2s var(--hold-ease-cancel);
+}
+
+[data-hold="ring"][data-state="holding"] [data-hold-part="ring"] {
+  scale: var(--hold-halo-scale);
+  transition: scale 0.3s var(--hold-ease-snap);
+}
+
+/* Touch: a finger is wider than the ring and sits right on the arc. So the halo grows past it, the touch area is
+ * 44px (an invisible ring around it; the look doesn't change), and there's no press-shrink, which would only tuck
+ * more of the ring under the finger. */
+@media (pointer: coarse) {
+  [data-hold] {
+    --hold-pressed-scale: 1;
+    --hold-halo-scale: 1.6;
+  }
+
+  [data-hold="ring"]::after {
+    content: "";
+    position: absolute;
+    inset: min(-6px, calc((var(--hold-height) - 44px) / 2));
+    border-radius: 50%;
+  }
 }
 
 /* ═════ labels, check, status ═════ */
@@ -561,6 +603,22 @@
   color: var(--hold-fg);
 }
 
+/* Raised (the playground's primary bar only): a key you could press, not a flat sticker. A hairline a step lighter
+ * than the blue catches the light all round, a brighter line along the top inside, and a soft shadow beneath. All
+ * faint: the bar should look a few px thick, not glossy. The shadcn default stays flat. */
+[data-hold="bar"][data-hold-theme="portfolio"][data-variant="primary"] {
+  --hold-border: color-mix(in oklab, var(--hold-accent) 75%, #fff);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 16%),
+    0 1px 2px rgb(0 0 0 / 18%);
+}
+
+@media (hover: hover) {
+  [data-hold="bar"][data-hold-theme="portfolio"][data-variant="primary"][data-state="idle"]:not(:disabled):hover {
+    border-color: color-mix(in oklab, var(--hold-hover) 75%, #fff); /* the edge follows the blue a step darker */
+  }
+}
+
 /* ═════ reduced motion: progress stays, in steps; the decoration goes ═════ */
 
 @media (prefers-reduced-motion: reduce) {
@@ -576,16 +634,17 @@
   }
   /* …but the armed drain is progress too: kept, stepped. */
   [data-hold="bar"][data-state="armed"] [data-hold-part="fill"] {
-    animation: hold-drain-bar var(--hold-arm-duration) steps(var(--hold-reduced-steps), end) forwards;
+    animation: hold-drain-bar var(--hold-arm-duration) var(--hold-ease-fill) forwards;
   }
   [data-hold="ring"][data-state="armed"] [data-hold-part="arc"] {
-    animation: hold-drain-ring var(--hold-arm-duration) steps(var(--hold-reduced-steps), end) forwards;
+    animation: hold-drain-ring var(--hold-arm-duration) var(--hold-ease-fill) forwards;
   }
   /* The slide back and the drawing are decoration: instant. */
   [data-hold="bar"][data-state="cancelling"] [data-hold-part="fill"],
   [data-hold="ring"][data-state="cancelling"] [data-hold-part="arc"],
   [data-hold="ring"][data-state="cancelling"],
-  [data-hold][data-state="success"] [data-hold-part="check"] path {
-    transition: none;
+  [data-hold][data-state="success"] [data-hold-part="check"] path,
+  [data-hold="ring"][data-state] [data-hold-part="ring"] {
+    transition: none; /* the halo appears at its size, without growing */
   }
 }

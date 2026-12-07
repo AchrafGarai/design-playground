@@ -109,6 +109,13 @@ red is close to the 4.5:1 line.
 Override any `--hold-*` property on `[data-hold]` or an ancestor: `--hold-danger`, `--hold-fill`, `--hold-height`,
 `--hold-radius`, `--hold-ring-width`, `--hold-icon-size`, `--hold-reduced-steps`…
 
+## On touch screens
+
+A finger covers a small ring, right where the arc runs. On `pointer: coarse` the ring's touch area grows to 44px
+(invisibly), and while you hold, the ring grows into a halo (1.6×) past the fingertip, so the arc stays in sight.
+With a mouse the halo is a nudge (1.2×): the cursor hides nothing, but a thin arc on 32px is still easy to miss.
+The button keeps its size, so nothing around it moves.
+
 ## What it doesn't do
 
 - It isn't undo. If the action can be undone, a plain button plus an Undo toast is kinder than any hold.

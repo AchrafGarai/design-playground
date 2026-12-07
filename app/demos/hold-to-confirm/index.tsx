@@ -10,8 +10,8 @@
 // Keyboard: the rings are one tab stop (the shared useRovingFocus): ↑ ↓ move between rows, Enter twice deploys, Tab
 // goes on to "Deploy everything". When a row leaves, focus moves to its neighbour or to the empty state, never back
 // to the top of the page.
-import { useId, useRef, useState } from "react";
-import { InstallCommand } from "~/design-system";
+import { type ReactNode, useId, useRef, useState } from "react";
+import { cx, InstallCommand } from "~/design-system";
 import { useRovingFocus } from "~/lib/hooks/use-roving-focus";
 import { HoldRing, HoldToConfirm, holdLabels } from "./hold-to-confirm";
 
@@ -48,6 +48,10 @@ export default function Demo() {
   latest.current = releases;
   /** Set when the last row leaves with focus in the card: the empty state's button takes it. */
   const focusEmptyState = useRef(false);
+  const emptyButton = useRef<HTMLButtonElement>(null);
+  /** The last rows are folding away: the footer folds with them and the empty state unfolds in the same 300ms, so
+   *  the card changes height in one move (swapping them at the end made the card jump, and it's centred: a flicker). */
+  const [emptying, setEmptying] = useState(false);
 
   /** Before rows leave, move focus off them: to the next row that stays, else the previous, else the empty state. */
   const handOffFocus = (ids: string[]) => {
@@ -56,7 +60,8 @@ export default function Demo() {
     const order = latest.current.map((r) => r.id);
     const staying = order.filter((id) => !ids.includes(id));
     if (staying.length === 0) {
-      focusEmptyState.current = true;
+      if (emptyButton.current) emptyButton.current.focus();
+      else focusEmptyState.current = true;
       return;
     }
     const from = order.findIndex((id) => ids.includes(id) && focused?.closest(`[data-release="${id}"]`));
@@ -69,7 +74,10 @@ export default function Demo() {
   const deploy = async (ids: string[]) => {
     await fakeDeploy(fail);
     const done = (r: Release) => ids.includes(r.id);
-    setTimeout(() => setReleases((rs) => rs.map((r) => (done(r) ? { ...r, leaving: true } : r))), CHECK_MS);
+    setTimeout(() => {
+      if (latest.current.every((r) => done(r) || r.leaving)) setEmptying(true); // these are the last ones
+      setReleases((rs) => rs.map((r) => (done(r) ? { ...r, leaving: true } : r)));
+    }, CHECK_MS);
     setTimeout(() => {
       handOffFocus(ids);
       setReleases((rs) => rs.filter((r) => !done(r)));
@@ -77,6 +85,7 @@ export default function Demo() {
   };
 
   const restore = () => {
+    setEmptying(false);
     setReleases(SAMPLES);
     // This button is about to go: hand focus to the first ring once it's there.
     requestAnimationFrame(() => roving.focus(SAMPLES[0]?.id ?? ""));
@@ -96,7 +105,7 @@ export default function Demo() {
               Arrow keys move between releases.
             </p>
 
-            {count > 0 ? (
+            {count > 0 && (
               <>
                 <ol className="card-list" {...roving.getContainerProps()}>
                   {releases.map((release) => (
@@ -109,36 +118,42 @@ export default function Demo() {
                     />
                   ))}
                 </ol>
-                <div className="card-row border-line border-t">
-                  <RowText title="Deploy everything" meta={plural(count, "release")} />
-                  <HoldToConfirm
-                    size="sm"
-                    theme="portfolio"
-                    variant="primary"
-                    icon={<SendIcon />}
-                    labels={holdLabels("deploy all", "Everything is live", "Deploying all…")}
-                    onError={onError}
-                    onConfirm={() => deploy(releases.map((r) => r.id))}
-                  />
-                </div>
+                <Fold leaving={emptying}>
+                  <div className="card-row border-line border-t">
+                    <RowText keep title="Deploy everything" meta={plural(count, "release")} />
+                    <HoldToConfirm
+                      size="sm"
+                      theme="portfolio"
+                      variant="primary"
+                      icon={<SendIcon />}
+                      labels={holdLabels("deploy all", "Everything is live", "Deploying all…")}
+                      onError={onError}
+                      onConfirm={() => deploy(releases.map((r) => r.id))}
+                    />
+                  </div>
+                </Fold>
               </>
-            ) : (
-              <div className="flex flex-col items-center gap-3 border-line border-t px-4 py-6 text-center">
-                <p className="text-secondary-text text-xs">Everything is live.</p>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-pill"
-                  ref={(el) => {
-                    if (el && focusEmptyState.current) {
-                      focusEmptyState.current = false;
-                      el.focus();
-                    }
-                  }}
-                  onClick={restore}
-                >
-                  Queue the samples again
-                </button>
-              </div>
+            )}
+            {(count === 0 || emptying) && (
+              <Fold entering>
+                <div className="flex flex-col items-center gap-3 border-line border-t px-4 py-6 text-center">
+                  <p className="text-secondary-text text-xs">Everything is live.</p>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-pill"
+                    ref={(el) => {
+                      emptyButton.current = el;
+                      if (el && focusEmptyState.current) {
+                        focusEmptyState.current = false;
+                        el.focus();
+                      }
+                    }}
+                    onClick={restore}
+                  >
+                    Queue the samples again
+                  </button>
+                </div>
+              </Fold>
             )}
           </section>
         </div>
@@ -197,10 +212,27 @@ function ReleaseRow({ release, hintId, ringProps, onDeploy }: ReleaseRowProps) {
   );
 }
 
-/** A row's two lines: the name, and a quiet meta line (11px, as the sidebar's). */
-function RowText({ id, title, meta }: { id?: string; title: string; meta: string }) {
+/** Folds its content away (`leaving`: a one-row grid whose row goes from 1fr to 0fr), or unfolds it as it mounts
+ *  (`entering`: from 0fr, with @starting-style), in the same 300ms ease-out as a release row. */
+function Fold({ leaving, entering, children }: { leaving?: boolean; entering?: boolean; children: ReactNode }) {
   return (
-    <div id={id} className="min-w-0 flex-1">
+    <div
+      data-leaving={leaving || undefined}
+      className={cx(
+        "grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-300 ease-out data-leaving:grid-rows-[0fr] data-leaving:opacity-0",
+        entering && "starting:grid-rows-[0fr] starting:opacity-0",
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  );
+}
+
+/** A row's two lines: the name, and a quiet meta line (11px, as the sidebar's). */
+function RowText({ id, title, meta, keep }: { id?: string; title: string; meta: string; keep?: boolean }) {
+  return (
+    // `keep`: never truncated; whatever sits beside it gives way instead (the footer, beside the wide bar).
+    <div id={id} className={keep ? "flex-1 shrink-0" : "min-w-0 flex-1"}>
       <p className="truncate font-medium text-contrast text-xs">{title}</p>
       <p className="truncate text-3xs text-secondary-text tabular-nums">{meta}</p>
     </div>

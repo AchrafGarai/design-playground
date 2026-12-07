@@ -118,12 +118,17 @@ export function useHoldToConfirm({
   const onPointerDown = (e: Press) => {
     if (instant || e.button !== 0 || pointer.current !== null) return; // primary button, first pointer only
     if (disabled || !READY.includes(live.current)) return;
+    // Capture first: moves and the release come to this button even when the pointer is elsewhere. It throws if the
+    // pointer is already gone; nothing is recorded yet then, so the button can't stay locked to a dead pointer.
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      return;
+    }
     resetMotion(e.currentTarget);
     setInput("pointer");
     pointer.current = e.pointerId;
     box.current = e.currentTarget.getBoundingClientRect();
-    // Capture: moves and the release come to this button even when the pointer is elsewhere.
-    e.currentTarget.setPointerCapture(e.pointerId);
     go("holding");
     after(duration, confirm);
   };

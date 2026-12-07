@@ -558,3 +558,14 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
   default (their `--primary`, `--foreground`… with shadcn's stock neutral values as fallbacks); the demo passes
   `theme="portfolio"`. This reverses §31's "opt-in shadcn" for hold to confirm only; the notification center still
   defaults to the portfolio theme (a follow-up).
+- **Touch (later):** your report: on mobile the finger hides the progress. **Options:** a bigger ring on touch; the
+  row fills instead; the caption shows the progress beside the ring. **Picked:** the caption (the component can do it
+  alone, wherever the ring sits), then **replaced at your call by a halo**: on `pointer: coarse` the held ring grows
+  1.6× past the fingertip (the button keeps its size); plus a 44px touch area. Then, your report: on desktop the
+  feedback was too small to see; the same halo, subtler (1.2×), for mouse holds too. Also fixed: a dead pointer could lock the button.
+- **Raised primary (hold to confirm demo):** your ask, after Untitled UI's subtle thickness. The playground's blue bar
+  gets a hairline a step lighter than its blue, a faint light line along the top inside and a soft shadow below, so it
+  reads as a key a few px thick. Only with `theme="portfolio"`; the shadcn default stays flat.
+- **Empty state, no flicker:** your report: "deploy all" flickered on reaching the empty state. The rows folded, then
+  the footer and the empty state swapped in one frame, so the centred card jumped. Now the footer folds with the last
+  rows and the empty state unfolds in the same 300ms: one smooth height change (measured: no frame over 5px).

@@ -128,3 +128,11 @@ bar's fill) is that blue, and stays blue around the check when done; the button 
 primary fill and the accent progress, `--foreground`, `--input`…), with shadcn's stock neutral values as fallbacks.
 The playground's look, blue included, is opt-in (`theme="portfolio"`), and the demo passes it. One
 `--hold-accent` / `--hold-on-accent` / `--hold-accent-wash` per theme replaces the shadcn-plus-primary rule.
+
+## Pass 17: the finger covers the ring ✅
+On a phone the thumb sits on the 32px ring, right on the arc. On touch screens (`pointer: coarse`) the ring's touch
+area is now 44px (an invisible ring; the look is unchanged), and while holding the ring grows into a halo (1.6×) past
+the fingertip, so the arc stays in sight; the button keeps its size. A first try showed the caption as a filling
+bubble beside the ring; the halo replaced it (simpler, and the progress stays where the eye already is). Found on the way: a press whose pointer was already gone made `setPointerCapture` throw after the
+hook had recorded the pointer, which locked the button; the hook now captures first. In the demo, "Deploy
+everything" no longer truncates beside the bar on a phone.

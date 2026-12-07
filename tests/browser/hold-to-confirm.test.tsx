@@ -62,6 +62,14 @@ test("releasing early cancels and slides back; a right-click never starts", asyn
   expect(names()).toHaveLength(2);
 });
 
+test("a press whose pointer is already gone doesn't lock the button: the next press still holds", async () => {
+  await open();
+  press(ring(0), { pointerId: 99 }); // capture throws for a pointer the browser doesn't know
+  expect(ring(0).dataset.state).toBe("idle");
+  press(ring(0));
+  await expect.poll(() => ring(0).dataset.state).toBe("holding");
+});
+
 test("drifting a little keeps the hold; more than 40px away cancels", async () => {
   await open();
   const hold = press(bar());
