@@ -53,6 +53,9 @@ How the portfolio style (`docs/design-system-reference.md`) is applied to the pl
   fully rounded one. Added for component demos that show a real screen (hold to confirm's project list), so their UI
   comes from the design system rather than one-off styles. (A card on `--bg` looked sunk in dark mode, where
   `--bg` is darker than the stage: hence `--raised`.)
+- **Accent fill** (`--accent-fill` + `--on-accent`): the one primary call to action on a screen (hold to confirm's
+  `variant="primary"`): the orb blue with white text, the same in light and dark. Quiet buttons can echo it in their
+  progress only (`tone="accent"`: the arc or fill); the button itself stays black.
 - **Card list** (`.card-list` > `li` > `.card-row`): rows inside a `.card`, hairlines edge to edge (the card has no
   padding), no hover dimming (that's `.rows`, for link lists), and the row holding keyboard focus tinted `bg-100`.
 - **Shortcut keys** shown as small bordered `kbd`s (10px) that always repeat a visible label.

@@ -14,6 +14,8 @@ export type Role =
   | "contrast"
   | "secondary"
   | "accent"
+  | "accent-fill"
+  | "on-accent"
   | "mute";
 
 export const contrastPairs: Array<{ fg: Role; bg: Role; kind: ContrastKind; where: string }> = [
@@ -32,6 +34,8 @@ export const contrastPairs: Array<{ fg: Role; bg: Role; kind: ContrastKind; wher
   { fg: "fg", bg: "raised", kind: "text", where: "body text on a .card" },
   { fg: "contrast", bg: "raised", kind: "text", where: "titles on a .card" },
   { fg: "secondary", bg: "raised", kind: "text", where: "labels and meta on a .card" },
+  { fg: "on-accent", bg: "accent-fill", kind: "text", where: "the primary call to action (hold to confirm's primary)" },
+  { fg: "accent-fill", bg: "raised", kind: "ui", where: "accent progress on a .card" },
   { fg: "bg", bg: "contrast", kind: "text", where: "pressed button, active chip, skip link" },
   { fg: "accent", bg: "bg", kind: "ui", where: "focus ring" },
   { fg: "secondary", bg: "bg", kind: "ui", where: "icon buttons (theme, sound, arrows)" },

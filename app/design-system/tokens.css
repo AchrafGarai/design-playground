@@ -16,6 +16,8 @@
   --line: rgb(125 125 125 / 12%);
   --line-strong: rgb(125 125 125 / 20%);
   --accent: #1a6fe8; /* orb blue: links and focus, on bg only (4.3:1 on bg-100) */
+  --accent-fill: #1a6fe8; /* the call-to-action blue, both themes: deep enough for white text in dark too */
+  --on-accent: #fff; /* text on --accent-fill, both themes: 4.7:1 */
   --media-card: #f6f6f6; /* card behind demo stages */
   --raised: #fff; /* a surface lifted off the stage (.card): lighter than what it sits on, in both themes */
 
@@ -79,6 +81,8 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-brand: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
   --color-media-card: var(--media-card);
   --color-raised: var(--raised);
 
