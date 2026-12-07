@@ -7,6 +7,8 @@ function createSchema() {
       slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug must be kebab-case"),
       title: z.string().min(1),
       description: z.string().min(1).max(300),
+      /** "Try it": what to do to see the interaction, one short step each. Shown in the demo's About panel. */
+      tryIt: z.array(z.string().min(1).max(160)).max(5).optional(),
       tags: z.array(z.string().min(1)),
       order: z.number().int().nonnegative(),
       status: z.enum(["wip", "ready"]),

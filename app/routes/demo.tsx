@@ -124,8 +124,17 @@ function DemoView({ demo }: { demo: Demo }) {
         {/* Floating toolbar: tiny frosted pills (title left, icons right) over the demo. Clicks pass through the gap. */}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-10 stage-toolbar flex items-center justify-between gap-2 px-2.5 py-1.5">
           <div className="stage-bar pointer-events-auto min-w-0 pl-1">
-            <h1 id="demo-title" className="stage-title truncate">
-              {demo.title}
+            <h1 id="demo-title" className="stage-title min-w-0">
+              {/* The name opens the About panel too: the first place you'd click to learn what this is. */}
+              <button
+                type="button"
+                popoverTarget="demo-info"
+                aria-expanded={infoOpen}
+                title="What is this? (I)"
+                className="block max-w-full cursor-pointer truncate transition-colors hover:text-contrast"
+              >
+                {demo.title}
+              </button>
             </h1>
             <span className="stage-status shrink-0">{demo.status === "wip" ? "Work in progress" : "Ready"}</span>
           </div>
@@ -172,6 +181,18 @@ function DemoView({ demo }: { demo: Demo }) {
         </h2>
         <p className="mt-1 text-pretty">{demo.description}</p>
         <dl className="mt-3">
+          {demo.tryIt && (
+            <div className="flex gap-4 border-t border-line py-2.5">
+              <dt className="w-16 shrink-0 text-secondary-text">Try</dt>
+              <dd>
+                <ol className="flex list-decimal flex-col gap-1 pl-4 text-pretty text-fg marker:text-secondary-text">
+                  {demo.tryIt.map((step) => (
+                    <li key={step}>{step}</li>
+                  ))}
+                </ol>
+              </dd>
+            </div>
+          )}
           <div className="flex gap-4 border-t border-line py-2.5">
             <dt className="w-16 shrink-0 text-secondary-text">Status</dt>
             <dd className="font-medium text-contrast">{demo.status === "wip" ? "Work in progress" : "Ready"}</dd>

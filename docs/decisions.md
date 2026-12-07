@@ -581,3 +581,9 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
   Two tokens added (`--ease-clock`, `--ease-loop`), `motion.ts` for Motion, and a test that fails on any other curve.
 - **Changed feel:** mood-ui's bar and cards now spring on the site's curve; its canvas pan settles without a bounce;
   the notification center's fades use the site's ease-out (its §5 "true ease-out" is superseded). Its springs stay.
+
+## 33. Every demo can say how to try it
+
+- **Report:** looking at a demo, you can't tell what it shows or what to do with it.
+- **Picked:** an optional `tryIt` list in meta (up to 5 short steps), shown as "Try" in the About panel; the demo's
+  name in the toolbar now opens that panel too (the first place you'd click). Hold to confirm has its steps.
