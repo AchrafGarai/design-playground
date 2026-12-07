@@ -37,7 +37,8 @@ export const contrastPairs: Array<{ fg: Role; bg: Role; kind: ContrastKind; wher
   { fg: "on-accent", bg: "accent-fill", kind: "text", where: "the primary call to action (hold to confirm's primary)" },
   { fg: "accent-fill", bg: "raised", kind: "ui", where: "accent progress on a .card" },
   { fg: "bg", bg: "contrast", kind: "text", where: "pressed button, active chip, skip link" },
-  { fg: "accent", bg: "bg", kind: "ui", where: "focus ring" },
+  { fg: "accent", bg: "bg", kind: "ui", where: "focus ring, a ready demo's status dot" },
+  { fg: "accent", bg: "bg-100", kind: "ui", where: "a ready demo's status dot on a hovered or active sidebar row" },
   { fg: "secondary", bg: "bg", kind: "ui", where: "icon buttons (theme, sound, arrows)" },
 ];
 

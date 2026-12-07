@@ -136,7 +136,12 @@ function DemoView({ demo }: { demo: Demo }) {
                 {demo.title}
               </button>
             </h1>
-            <span className="stage-status shrink-0">{demo.status === "wip" ? "Work in progress" : "Ready"}</span>
+            <span
+              className="status-dot"
+              data-status={demo.status}
+              title={demo.status === "wip" ? "Work in progress" : "Ready"}
+            />
+            <span className="sr-only">{demo.status === "wip" ? "Work in progress" : "Ready"}</span>
           </div>
 
           <div className="stage-bar stage-actions pointer-events-auto shrink-0 gap-0">

@@ -36,9 +36,12 @@ export function ProjectList({ demos, numberOf }: { demos: Demo[]; numberOf: (d: 
               <span className="block truncate text-sm text-secondary-text">{demo.description}</span>
             </span>
             <span className="hidden shrink-0 text-sm text-secondary-text sm:block">{demo.tags[0]}</span>
-            <span className="shrink-0 text-right text-sm whitespace-nowrap text-secondary-text uppercase">
-              {demo.status}
-            </span>
+            <span
+              className="status-dot"
+              data-status={demo.status}
+              title={demo.status === "wip" ? "Work in progress" : "Ready"}
+            />
+            <span className="sr-only">{demo.status === "wip" ? "(work in progress)" : "(ready)"}</span>
             <ArrowRight strokeWidth={2.25} className="arrow size-4 shrink-0 text-contrast" />
           </Link>
         </li>

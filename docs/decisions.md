@@ -587,3 +587,10 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
 - **Report:** looking at a demo, you can't tell what it shows or what to do with it.
 - **Picked:** an optional `tryIt` list in meta (up to 5 short steps), shown as "Try" in the About panel; the demo's
   name in the toolbar now opens that panel too (the first place you'd click). Hold to confirm has its steps.
+
+## 34. A demo's status is a dot, not a word
+
+- **Report:** "Ready" / "Work in progress" as words looked like clutter beside the name.
+- **Picked:** one dot everywhere (sidebar, the demo's toolbar, the home list): ready is the orb's blue with a faint
+  ring of it, work in progress a hollow grey ring. The word stays for screen readers and in the tooltip; the About
+  panel still spells it out. Contrast: blue on bg and bg-100 checked as UI (3:1) in both themes.

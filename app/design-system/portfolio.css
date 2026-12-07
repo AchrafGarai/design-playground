@@ -620,16 +620,23 @@
     color: var(--contrast);
   }
   /* Status dot: filled = ready, ring = work in progress. Paired with sr-only text. */
+  /* A demo's status, a dot instead of a word (the word stays for screen readers and in the tooltip).
+     Ready: the orb's blue, with a faint ring of it, like something live. Work in progress: a hollow grey ring. */
   .status-dot {
-    width: 5px;
-    height: 5px;
+    --dot: 6px;
+    width: var(--dot);
+    height: var(--dot);
     flex-shrink: 0;
-    margin-left: auto;
     border-radius: 50%;
     border: 1px solid var(--secondary);
   }
   .status-dot[data-status="ready"] {
-    background: var(--secondary);
+    border-color: var(--accent);
+    background: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 22%, transparent);
+  }
+  .side-row .status-dot {
+    margin-left: auto;
   }
   /* Small quiet icon buttons in the sidebar footer. */
   .side-icon {
@@ -744,9 +751,8 @@
     font-weight: 500;
     color: var(--fg);
   }
-  .stage-status {
-    font-size: var(--text-3xs);
-    color: var(--secondary);
+  .stage-bar .status-dot {
+    margin-inline-end: 4px; /* the pill's own inset on the left */
   }
   /* Icons rest in the secondary colour (4.6:1 on the stage, so still AA for UI) and only gain a fill on hover. */
 
