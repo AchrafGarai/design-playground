@@ -56,9 +56,9 @@ const { state, input, cancel, getButtonProps } = useHoldToConfirm({ onConfirm })
 | `disabled` | `false` | turning it on mid-hold cancels |
 | `labels` | `holdLabels()` | every string: `hold`, `press`, `armed`, `working`, `done`, `failed`. `working` shows and is announced while a promise from `onConfirm` runs (the button is `aria-busy`) |
 | `size` | `"md"` | `sm` 32px (the playground's `.btn`, shadcn `sm`), `md` 36px (shadcn's default), `lg` 40px; the ring also `xl` 56px |
-| `variant` | `"outline"` | `"secondary"`: a soft filled surface, no hairline, for a row of quiet buttons |
-| `tone` | `"danger"` | `"neutral"`: the hold tints in the text colour, for acts that aren't destructive (deploy, send). Errors stay red |
-| `theme` | `"portfolio"` | `"shadcn"`: colours and radius from a shadcn/ui project's variables |
+| `variant` | `"outline"` | `"secondary"`: a soft filled surface, no hairline, for a row of quiet buttons; `"primary"`: the call to action, filled with the page's `--accent-fill` and white `--on-accent` text, the hold deepens the blue (it ignores `tone`) |
+| `tone` | `"danger"` | `"neutral"`: the hold tints in the text colour, for acts that aren't destructive (deploy, send); `"accent"`: the same, but the progress (arc or fill) is `--accent-fill`, and stays blue around the check, to echo a primary button. Errors stay red |
+| `theme` | `"shadcn"` | your project's shadcn/ui variables, so it follows your theme; `"portfolio"`: the playground's own tokens and blue |
 | `icon` (bar) | | an icon before the label, the same one the ring shows alone |
 | `showLabel` (ring) | `false` | keep the caption under the ring visible |
 | `captionPlacement` (ring) | `"below"` | `"start"`: the hint as a bubble before the ring, for the end of a list row |
@@ -98,12 +98,14 @@ Both bodies behave the same: hover lifts 1px and fills the surface, a press sink
 the surface red while the progress runs (the bar's fill from the left, the ring's arc from 12), the hairline turns
 red on error, success turns neutral with a check.
 
-`theme="shadcn"` takes every colour from a shadcn/ui project (`--foreground`, `--input`, `--accent`, `--muted`,
-`--secondary`, `--destructive`), so it matches that project's buttons, light and dark. Check your
-`--destructive` on its 12% tint: shadcn's default red is close to the 4.5:1 line.
+By default (`theme="shadcn"`) every colour comes from your shadcn/ui project (`--foreground`, `--input`, `--accent`,
+`--muted`, `--secondary`, `--destructive`, and `--primary` / `--primary-foreground` for `variant="primary"` and the
+`tone="accent"` progress), so it matches your buttons, light and dark, with nothing to override. Without those
+variables it falls back to shadcn's stock neutral theme. Check your `--destructive` on its 12% tint: shadcn's default
+red is close to the 4.5:1 line.
 
-The default theme reads your page's variables first (`--contrast`, `--bg-200`, `--line`, `--secondary`, `--ease-out`,
-`--ease-snap`) and fall back to the portfolio values, so it follows light and dark (a `.dark` ancestor) by itself.
+`theme="portfolio"` is the playground's own look, which its demos use: its tokens (`--contrast`, `--bg-200`, `--line`,
+`--secondary`, `--accent-fill`…) with the portfolio values as fallbacks, and its blue as the primary colour.
 Override any `--hold-*` property on `[data-hold]` or an ancestor: `--hold-danger`, `--hold-fill`, `--hold-height`,
 `--hold-radius`, `--hold-ring-width`, `--hold-icon-size`, `--hold-reduced-steps`…
 

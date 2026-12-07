@@ -3,15 +3,17 @@
  *
  * One behaviour, two shapes: hover lifts 1px and fills the surface; a press sinks; a hold tints the surface while
  * the progress runs (the bar's fill grows from the left, the ring's arc runs from 12); an error turns the hairline
- * red; success goes neutral and draws a check.
+ * red; success draws a check.
  *
  *   data-state    idle → holding (fills, linear: progress is a clock) → confirming ("Working…", breathes) →
  *                 success (a check) | error ("Couldn't …", a shake). Released early: cancelling (slides back).
  *                 From a keyboard: armed (full, drains over the time left to press again).
  *   data-size     sm 32px (the playground's .btn) · md 36px (shadcn's default) · lg 40px · xl 56px (ring only)
- *   data-variant  outline (a hairline) · secondary (a soft fill, no hairline)
- *   data-tone     danger (red) · neutral (the text colour). An error is red either way.
- *   data-hold-theme  portfolio (the playground's variables) · shadcn (a shadcn/ui project's)
+ *   data-variant  outline (a hairline) · secondary (a soft fill, no hairline) · primary (the accent, a CTA)
+ *   data-tone     danger (red) · neutral (the text colour) · accent (neutral, but the progress is the CTA blue).
+ *                 An error is red either way.
+ *   data-hold-theme  shadcn (default: the project's own shadcn/ui variables, so it follows the user's theme) ·
+ *                    portfolio (the playground's tokens and its blue; what the playground's demos use)
  *
  * Reduced motion: progress stays, in 4 steps; the slide back, lift, squeeze, shake, breathing and drawing go. */
 
@@ -27,7 +29,8 @@
   --hold-lift: -1px;
   --hold-pressed-scale: 0.96;
 
-  /* colour: the page's variables first, raw fallbacks after */
+  /* colour, theme "portfolio" (the playground's tokens, raw fallbacks after). The default theme, "shadcn", maps the
+   * same --hold-* names to a shadcn/ui project's variables further down. */
   --hold-fg: var(--contrast, #000);
   --hold-caption: var(--secondary, #707070);
   --hold-border: var(--line, rgb(125 125 125 / 12%)); /* the same hairline as the sidebar and the cards */
@@ -36,9 +39,13 @@
   --hold-danger: #b71c1c; /* 4.9:1 on its own tint over the stage (#c62828 fell to 4.3:1) */
   --hold-tint: 12%; /* how much colour the wash has */
   --hold-tone: var(--hold-danger); /* the colour of a hold; data-tone="neutral" swaps it for the text colour */
+  --hold-progress: var(--hold-tone); /* the part that fills: the bar's fill, the ring's arc */
+  --hold-accent: var(--accent-fill, #1a6fe8); /* the call-to-action colour: primary's fill, accent's progress */
+  --hold-on-accent: var(--on-accent, #fff);
+  --hold-accent-wash: #000; /* what a hold washes over the primary fill (black keeps white text above 4.5:1) */
   --hold-surface: transparent; /* the fill at rest: none for outline, --bg-200 for secondary */
   /* The wash while holding: a translucent layer over the bar's surface, or the ring's disc mixed with the tone. */
-  --hold-fill: color-mix(in oklab, var(--hold-tone) var(--hold-tint), transparent);
+  --hold-fill: color-mix(in oklab, var(--hold-progress) var(--hold-tint), transparent);
   --hold-wash: color-mix(in oklab, var(--hold-tone) var(--hold-tint), var(--hold-surface));
 
   /* size: md */
@@ -294,7 +301,7 @@
 /* One dash as long as the circle (pathLength="1") and a gap twice that: offset by 1, only gap shows, no sliver.
  * Butt caps at rest (a round cap would leave a dot at 12), round once it moves (no seam when full). */
 [data-hold-part="arc"] {
-  stroke: var(--hold-tone);
+  stroke: var(--hold-progress);
   stroke-dasharray: 1 2;
   stroke-dashoffset: 1;
   transition: stroke 0.3s var(--hold-ease-cancel);
@@ -491,29 +498,67 @@
   --hold-tint: 16%;
 }
 
-/* shadcn: the project's own variables (its .dark switches them, nothing to do here). */
+/* shadcn, the default: the project's own variables, so the button follows the user's theme (their .dark switches
+ * them). The fallbacks are shadcn's stock "neutral" values, for a project that hasn't defined one. */
 [data-hold][data-hold-theme="shadcn"] {
-  --hold-fg: var(--foreground);
-  --hold-caption: var(--muted-foreground);
-  --hold-border: var(--input);
-  --hold-hover: var(--accent);
-  --hold-done: var(--muted);
-  --hold-caption-bg: var(--secondary);
+  --hold-fg: var(--foreground, oklch(0.145 0 0));
+  --hold-caption: var(--muted-foreground, oklch(0.556 0 0));
+  --hold-border: var(--input, oklch(0.922 0 0));
+  --hold-hover: var(--accent, oklch(0.97 0 0));
+  --hold-done: var(--muted, oklch(0.97 0 0));
+  --hold-caption-bg: var(--secondary, oklch(0.97 0 0));
   --hold-tint: 12%;
-  --hold-danger: var(--destructive);
+  --hold-danger: var(--destructive, oklch(0.577 0.245 27.325));
+  --hold-accent: var(--primary, oklch(0.205 0 0));
+  --hold-on-accent: var(--primary-foreground, oklch(0.985 0 0));
+  --hold-accent-wash: var(--primary-foreground, oklch(0.985 0 0)); /* shadcn's primary lightens on hover */
 }
 
 [data-hold][data-hold-theme="shadcn"][data-variant="secondary"] {
-  --hold-surface: var(--secondary);
-  --hold-fg: var(--secondary-foreground);
+  --hold-surface: var(--secondary, oklch(0.97 0 0));
+  --hold-fg: var(--secondary-foreground, oklch(0.205 0 0));
   --hold-border: transparent;
-  --hold-hover: color-mix(in oklab, var(--secondary) 80%, var(--foreground));
-  --hold-done: var(--accent);
+  --hold-hover: color-mix(in oklab, var(--hold-surface) 80%, var(--foreground, oklch(0.145 0 0)));
+  --hold-done: var(--accent, oklch(0.97 0 0));
 }
 
 /* Neutral: the hold in the text colour of whichever theme is on. */
 [data-hold][data-tone="neutral"] {
   --hold-tone: var(--hold-fg);
+}
+
+/* Accent: the button stays as it is (its text colour, the hairline); only the progress, the part that fills, is the
+ * call-to-action colour, the primary button's (the playground's blue, or a shadcn project's --primary). */
+[data-hold][data-tone="accent"] {
+  --hold-tone: var(--hold-fg);
+  --hold-progress: var(--hold-accent);
+}
+
+/* …and it stays blue once done, around the check (other tones go neutral there). */
+[data-hold="ring"][data-tone="accent"][data-state="success"] [data-hold-part="arc"] {
+  stroke: var(--hold-progress);
+}
+
+[data-hold="bar"][data-tone="accent"][data-state="success"] [data-hold-part="fill"] {
+  background: var(--hold-fill);
+}
+
+/* Primary: the call to action, filled with --hold-accent and its text colour (after the tones, so it wins: it has
+ * its own). The hold washes --hold-accent-wash over it (black on the playground's blue, which keeps white text above
+ * 4.5:1 while it fills); hover and success are that, a step on. */
+[data-hold][data-variant="primary"] {
+  --hold-surface: var(--hold-accent);
+  --hold-fg: var(--hold-on-accent);
+  --hold-border: transparent;
+  --hold-tone: var(--hold-accent-wash);
+  --hold-tint: 20%;
+  --hold-hover: color-mix(in oklab, var(--hold-surface) 88%, var(--hold-tone));
+  --hold-done: var(--hold-hover);
+}
+
+/* On the accent, the label stays --on-accent in every state; an error still shows in the red hairline and the shake. */
+[data-hold][data-variant="primary"][data-state] {
+  color: var(--hold-fg);
 }
 
 /* ═════ reduced motion: progress stays, in steps; the decoration goes ═════ */

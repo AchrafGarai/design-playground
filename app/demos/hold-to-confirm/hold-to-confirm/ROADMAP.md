@@ -115,3 +115,16 @@ meta (as the sidebar's), the keyboard hint for screen readers only. Every hairli
 buttons included. Code: one list in the demo (a row's `leaving` flag instead of a second set), a `ReleaseRow`, a
 plainer focus hand-off; in the component, labels and announcements from one list each, one error rule, one busy rule,
 label visibility as default + overrides, shorter headers. Behaviour unchanged (16 browser tests).
+
+## Pass 15: a call to action ✅
+`variant="primary"`: filled with a new `--accent-fill` (the orb blue, #1a6fe8, in both themes) and white
+`--on-accent` text, 4.7:1 light and dark (the dark theme's `--accent` is a light blue: white on it is 2.2:1). The hold
+washes black over the blue (20%), which only raises the label's contrast; an error keeps the label and shows in the
+red hairline and the shake. `tone="accent"` echoes it on quiet buttons, in one place only: the progress (the arc, or the
+bar's fill) is that blue, and stays blue around the check when done; the button and the check stay black. In the demo, "Deploy everything" is primary and the rows' rings are accent.
+
+## Pass 16: the user's theme by default ✅
+`theme` now defaults to `"shadcn"`: installed, the button follows the project's own variables (`--primary` for the
+primary fill and the accent progress, `--foreground`, `--input`…), with shadcn's stock neutral values as fallbacks.
+The playground's look, blue included, is opt-in (`theme="portfolio"`), and the demo passes it. One
+`--hold-accent` / `--hold-on-accent` / `--hold-accent-wash` per theme replaces the shadcn-plus-primary rule.

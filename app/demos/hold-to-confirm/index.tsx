@@ -1,6 +1,11 @@
 // The demo: a real case, not a button on its own. Two pending releases and "Deploy everything", built only from the
 // design system (.card, .card-list, .card-row, the label utility, .btn, the colour roles), so a change there changes
-// this page too. Deploying is weighty but not destructive: the holds use the neutral tone (an error is still red).
+// this page too. Deploying is weighty but not destructive: "Deploy everything", the one call to action, is the primary
+// variant (the playground's accent blue), and the rows' rings echo it in their progress only
+// (the accent tone: the arc fills blue, the button stays black; an error is still red).
+//
+// Theme: the component follows a shadcn project's variables by default; the playground's demos pass
+// theme="portfolio", the playground's own tokens (its blue as the primary colour).
 //
 // Keyboard: the rings are one tab stop (the shared useRovingFocus): ↑ ↓ move between rows, Enter twice deploys, Tab
 // goes on to "Deploy everything". When a row leaves, focus moves to its neighbour or to the empty state, never back
@@ -108,7 +113,8 @@ export default function Demo() {
                   <RowText title="Deploy everything" meta={plural(count, "release")} />
                   <HoldToConfirm
                     size="sm"
-                    tone="neutral"
+                    theme="portfolio"
+                    variant="primary"
                     icon={<SendIcon />}
                     labels={holdLabels("deploy all", "Everything is live", "Deploying all…")}
                     onError={onError}
@@ -174,8 +180,9 @@ function ReleaseRow({ release, hintId, ringProps, onDeploy }: ReleaseRowProps) {
           />
           <HoldRing
             size="sm"
+            theme="portfolio"
             captionPlacement="start"
-            tone="neutral"
+            tone="accent"
             labels={holdLabels("deploy", `${release.name} ${release.version} is live`, "Deploying…")}
             {...ringProps}
             aria-describedby={`${textId} ${hintId}`} // "Hold to deploy", "Web app v2.4.1 · 3 commits. Arrow keys…"

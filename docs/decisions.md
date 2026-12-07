@@ -544,3 +544,17 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
   is 4.95:1 on the card, near the 4.5:1 floor, and anything fainter fails on the focused row's tint. The buttons'
   hairline moved from `--line-strong` to `--line`, the sidebar's and the card's. The visible keyboard hint became a
   screen-reader description (the arrows still work; Tab still reaches every ring through the list's one stop).
+- **A call to action (later):** your ask: some colour, the blue used elsewhere. "Deploy everything" is
+  `variant="primary"`, filled with the orb blue. Your follow-ups: white text in dark too, and blue on the small
+  buttons. So: new tokens `--accent-fill` (#1a6fe8 in both themes; the dark `--accent` is a light blue for links, and
+  white on it is 2.2:1) and `--on-accent` (white, 4.7:1), tested in `contrast-pairs.ts`; the hold washes black over
+  the blue (a white wash would drop the label to 3.4:1). The rows' rings take `tone="accent"`: your correction, only the
+  filled progress is blue (3.35:1 on the dark card, a UI pair); the button itself stays black, grey hairline, black
+  icon (a first try also tinted the hairline and icon). Done: the ring stays blue around a black check (a green
+  check was tried, and dropped at your call).
+- **The user's theme by default (later):** your point: someone installing the component should get their own
+  configuration, and only the playground's demos should use its blue. **Was:** `theme="portfolio"` by default, our
+  values as fallbacks, and `tone="accent"` read our `--accent-fill` even under shadcn. **Now:** `theme="shadcn"` by
+  default (their `--primary`, `--foreground`… with shadcn's stock neutral values as fallbacks); the demo passes
+  `theme="portfolio"`. This reverses §31's "opt-in shadcn" for hold to confirm only; the notification center still
+  defaults to the portfolio theme (a follow-up).

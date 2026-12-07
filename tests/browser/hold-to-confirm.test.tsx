@@ -2,7 +2,7 @@
 // both. Pointer holds (full, early, drifted away, right-click), the keyboard's press twice (arm, confirm, Esc, Tab
 // away), arrows between rows and where focus goes when one leaves, the wait before the check ("Deploying…"), a failing
 // deploy, focus loss mid-hold, the empty state, and the look (sm, pills, outline with the sidebar's hairline, the
-// neutral tone, the shadcn theme, a card raised above the stage in dark). Real Chromium; holds run the default 1.5s.
+// primary blue, the rings' blue progress, the neutral tone, the shadcn theme, a card raised above the stage in dark). Real Chromium; holds run the default 1.5s.
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { visit } from "./app";
@@ -158,7 +158,8 @@ test("a failing deploy shows and says “Couldn't deploy all”, in red even on 
   await expect.poll(() => bar().dataset.state, { timeout: 6000 }).toBe("error");
   await expect.element(page.getByRole("button", { name: "Couldn't deploy all" })).toBeVisible();
   expect(statusOf(bar())).toBe("Couldn't deploy all");
-  await expect.poll(() => getComputedStyle(bar()).color).toBe("rgb(183, 28, 28)"); // --hold-danger, after the transition
+  await expect.poll(() => getComputedStyle(bar()).borderTopColor).toBe("rgb(183, 28, 28)"); // --hold-danger
+  expect(getComputedStyle(bar()).color).toBe("rgb(255, 255, 255)"); // the label stays readable on the blue
   expect(names()).toHaveLength(2);
 });
 
@@ -179,27 +180,57 @@ test("focus leaving mid-hold cancels it", async () => {
   await expect.poll(() => bar().dataset.state).toBe("cancelling");
 });
 
-test("size sm: 32px like the playground's .btn, pills, outline: the sidebar's hairline, no fill", async () => {
+test("size sm: 32px like the playground's .btn, pills; the rings are black outlines in the sidebar's hairline", async () => {
   await open();
   for (const el of [bar(), ring(0)]) {
-    const s = getComputedStyle(el);
-    expect(el.dataset.variant).toBe("outline");
     expect(el.getBoundingClientRect().height).toBe(32);
-    expect(Number.parseFloat(s.borderTopLeftRadius)).toBeGreaterThanOrEqual(16); // a pill / a circle
-    expect(s.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(Number.parseFloat(getComputedStyle(el).borderTopLeftRadius)).toBeGreaterThanOrEqual(16); // pill / circle
   }
   const sidebar = getComputedStyle(document.querySelector(".sidebar") as HTMLElement).borderRightColor;
-  expect(getComputedStyle(bar()).borderTopColor).toBe(sidebar);
+  const part = (name: string) => ring(0).querySelector(`[data-hold-part='${name}']`) as SVGElement;
+  expect(ring(0).dataset.variant).toBe("outline");
+  expect(getComputedStyle(ring(0)).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  expect(getComputedStyle(ring(0)).color).toBe("rgb(0, 0, 0)"); // the icon stays black
+  expect(getComputedStyle(part("track")).stroke).toBe(sidebar);
   expect(getComputedStyle(document.querySelector(".card") as HTMLElement).borderTopColor).toBe(sidebar);
+});
+
+test("tone accent: only the progress is blue, still blue when done around the (black) check; the rest stays black", async () => {
+  await open();
+  const arc = ring(0).querySelector("[data-hold-part='arc']") as SVGElement;
+  expect(ring(0).dataset.tone).toBe("accent");
+  expect(getComputedStyle(arc).stroke).toBe("rgb(26, 111, 232)"); // --accent-fill
+  press(ring(0));
+  await expect.poll(() => ring(0).dataset.state).toBe("holding");
+  await expect.poll(() => getComputedStyle(ring(0)).color).toBe("rgb(0, 0, 0)"); // the icon doesn't turn blue
+  await expect.poll(() => ring(0).dataset.state, { timeout: 6000 }).toBe("success");
+  const check = ring(0).querySelector("[data-hold-part='check']") as SVGElement;
+  expect(getComputedStyle(check).stroke).toBe("rgb(0, 0, 0)"); // the check is black…
+  expect(getComputedStyle(arc).stroke).toBe("rgb(26, 111, 232)"); // …and the ring around it stays blue
+});
+
+test("primary: the call to action is the same blue with white text, light and dark", async () => {
+  await open();
+  expect(bar().dataset.variant).toBe("primary");
+  expect(getComputedStyle(bar()).backgroundColor).toBe("rgb(26, 111, 232)"); // --accent-fill
+  expect(getComputedStyle(bar()).color).toBe("rgb(255, 255, 255)"); // --on-accent
+  document.documentElement.classList.add("dark");
+  try {
+    await expect.poll(() => getComputedStyle(bar()).backgroundColor).toBe("rgb(26, 111, 232)");
+    await expect.poll(() => getComputedStyle(bar()).color).toBe("rgb(255, 255, 255)");
+  } finally {
+    document.documentElement.classList.remove("dark");
+  }
 });
 
 test("tone neutral: the hold tints in the text colour, not red", async () => {
   await open();
-  const s = getComputedStyle(bar());
-  expect(bar().dataset.tone).toBe("neutral");
+  ring(0).dataset.tone = "neutral"; // the demo's rings are accent; neutral is the component's other quiet tone
+  const s = getComputedStyle(ring(0));
+  expect(ring(0).dataset.tone).toBe("neutral");
   expect(s.getPropertyValue("--hold-tone").trim()).toBe(s.getPropertyValue("--hold-fg").trim());
-  press(bar());
-  await expect.poll(() => getComputedStyle(bar()).color).toBe("rgb(0, 0, 0)"); // --contrast, light theme
+  press(ring(0));
+  await expect.poll(() => getComputedStyle(ring(0)).color).toBe("rgb(0, 0, 0)"); // --contrast, light theme
 });
 
 test("the card sits above the stage: lighter than it in light and in dark", async () => {
@@ -227,7 +258,24 @@ test("theme shadcn takes its colours from the project's variables", async () => 
   };
   for (const [name, value] of Object.entries(vars)) host.style.setProperty(name, value);
   bar().dataset.holdTheme = "shadcn";
+  bar().dataset.variant = "outline"; // the demo's is primary; the outline one shows --input as its border
   await expect.poll(() => getComputedStyle(bar()).color).toBe("rgb(10, 10, 10)"); // after the colour transition
   await expect.poll(() => getComputedStyle(bar()).borderTopColor).toBe("rgb(229, 229, 229)");
   expect(getComputedStyle(bar()).getPropertyValue("--hold-danger").trim()).toBe("rgb(231, 0, 11)");
+});
+
+test("theme shadcn: primary and the accent progress take the project's --primary, not our blue", async () => {
+  await open();
+  expect(bar().dataset.holdTheme).toBe("portfolio"); // the demo opts into the playground's own theme
+  const host = bar().parentElement as HTMLElement;
+  host.style.setProperty("--primary", "rgb(124, 58, 237)");
+  host.style.setProperty("--primary-foreground", "rgb(250, 250, 250)");
+  bar().dataset.holdTheme = "shadcn";
+  await expect.poll(() => getComputedStyle(bar()).backgroundColor).toBe("rgb(124, 58, 237)");
+  await expect.poll(() => getComputedStyle(bar()).color).toBe("rgb(250, 250, 250)");
+  const rowHost = ring(0).closest("li") as HTMLElement;
+  rowHost.style.setProperty("--primary", "rgb(124, 58, 237)");
+  ring(0).dataset.holdTheme = "shadcn";
+  const arc = ring(0).querySelector("[data-hold-part='arc']") as SVGElement;
+  await expect.poll(() => getComputedStyle(arc).stroke).toBe("rgb(124, 58, 237)");
 });

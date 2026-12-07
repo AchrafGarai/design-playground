@@ -18,13 +18,16 @@ export type HoldBodyProps = HoldOptions &
     /** Height, to sit next to other buttons: sm 32px (the playground's .btn), md 36px (shadcn's default, the
      *  default here), lg 40px. The ring also takes xl (56px). */
     size?: HoldSize;
-    /** "portfolio" (default): the playground's variables. "shadcn": a shadcn/ui project's. */
-    theme?: "portfolio" | "shadcn";
-    /** "outline" (default): a hairline, no fill. "secondary": a soft filled surface, no hairline. */
-    variant?: "outline" | "secondary";
+    /** "shadcn" (default): your project's shadcn/ui variables (--primary, --foreground, --input…), so it follows
+     *  your theme. "portfolio": the playground's own tokens and blue (what the playground's demos use). */
+    theme?: "shadcn" | "portfolio";
+    /** "outline" (default): a hairline, no fill. "secondary": a soft filled surface, no hairline. "primary": the
+     *  call to action, filled with the page's accent (it takes no tone: the hold deepens the accent itself). */
+    variant?: "outline" | "secondary" | "primary";
     /** "danger" (default): the hold tints red. "neutral": the text colour, for weighty acts that aren't destructive
-     *  (deploy, send). An error is red either way. */
-    tone?: "danger" | "neutral";
+     *  (deploy, send). "accent": neutral, but the progress (the part that fills) is the call-to-action
+     *  blue, to echo a primary button on quieter ones. An error is red either way. */
+    tone?: "danger" | "neutral" | "accent";
   };
 
 /** Runs the hook and splits a body's props: the look (data attributes for the CSS), the hook's options, and the
@@ -32,7 +35,7 @@ export type HoldBodyProps = HoldOptions &
 export function useHoldBody({
   labels,
   size = "md",
-  theme = "portfolio",
+  theme = "shadcn",
   variant = "outline",
   tone = "danger",
   ...props
