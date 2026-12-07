@@ -22,11 +22,11 @@ export function HoldToConfirm({ icon, ...props }: HoldToConfirmProps) {
         {/* The face (icon + label) and the check share one cell: the check swaps in without a size change. */}
         <span data-hold-part="content">
           <span data-hold-part="face">
-            {icon ? (
+            {icon && (
               <span data-hold-part="icon" aria-hidden="true">
                 {icon}
               </span>
-            ) : null}
+            )}
             <HoldLabelStack text={text} />
           </span>
           <HoldCheck />

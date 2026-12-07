@@ -103,3 +103,8 @@ samples again", which hands focus back to the first ring. The keys are written i
 each ring is described by its service, version and that hint. The bodies now take `ref` (merged with ours).
 Then simpler: no row numbers, shorter meta, and the design system's new `.card-list` (hairlines edge to edge, the
 focused row tinted) in place of the portfolio's link list.
+
+## Pass 13: say what the wait is ✅
+After the second press the button waits for `onConfirm` before the check (a check that turned into "Couldn't deploy"
+would lie), but the wait was silent. A `working` label ("Deploying…") now shows at once in the bar or the ring's
+bubble and is announced, the button is `aria-busy`, and the pulse starts after 150ms (was 300ms).

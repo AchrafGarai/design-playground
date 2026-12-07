@@ -535,3 +535,7 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
   rocket, then (your call: "not the one") a paper plane (Lucide's "send", ISC). A Secondary / Outline chip pair was tried, then removed with the
   duration chips (your call): under the card only "Make it fail" stays. Row text down to 14 / 12px, like the footer.
   The demo's holds are back to the component's default, `outline` (your call, after seeing both).
+- **The wait before the check (later):** your question: why a delay after the second press? It's `onConfirm` running
+  (the demo fakes a deploy). **Options:** a check at once (optimistic); keep waiting but say so. **Picked:** say so:
+  a check that flips to "Couldn't deploy" would lie. A `working` label ("Deploying…") shows and is announced at once,
+  `aria-busy` while it runs, the pulse after 150ms. (Redone on main: the first version was never committed.)

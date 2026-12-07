@@ -25,7 +25,7 @@ It copies this folder into your components folder (with the one shared helper it
 import { HoldRing, HoldToConfirm, holdLabels } from "./hold-to-confirm";
 
 <HoldToConfirm
-  labels={holdLabels("delete", "Deleted")}
+  labels={holdLabels("delete", "Deleted", "Deleting…")}
   onConfirm={() => api.delete(id)} // may return a promise: the button waits
   onError={(error) => toast(String(error))}
 />
@@ -54,7 +54,7 @@ const { state, input, cancel, getButtonProps } = useHoldToConfirm({ onConfirm })
 | `resultDuration` | `800` | ms the check (or the error) shows |
 | `armDuration` | `3000` | ms a first key press stays armed |
 | `disabled` | `false` | turning it on mid-hold cancels |
-| `labels` | `holdLabels()` | every string: `hold`, `press`, `armed`, `done`, `failed` |
+| `labels` | `holdLabels()` | every string: `hold`, `press`, `armed`, `working`, `done`, `failed`. `working` shows and is announced while a promise from `onConfirm` runs (the button is `aria-busy`) |
 | `size` | `"md"` | `sm` 32px (the playground's `.btn`, shadcn `sm`), `md` 36px (shadcn's default), `lg` 40px; the ring also `xl` 56px |
 | `variant` | `"outline"` | `"secondary"`: a soft filled surface, no hairline, for a row of quiet buttons |
 | `tone` | `"danger"` | `"neutral"`: the hold tints in the text colour, for acts that aren't destructive (deploy, send). Errors stay red |
@@ -102,10 +102,10 @@ red on error, success turns neutral with a check.
 `--secondary`, `--destructive`), so it matches that project's buttons, light and dark. Check your
 `--destructive` on its 12% tint: shadcn's default red is close to the 4.5:1 line.
 
-The default theme reads your page's variables first (`--contrast`, `--bg-200`, `--line-strong`, `--secondary`, `--ease-out`,
+The default theme reads your page's variables first (`--contrast`, `--bg-200`, `--line`, `--secondary`, `--ease-out`,
 `--ease-snap`) and fall back to the portfolio values, so it follows light and dark (a `.dark` ancestor) by itself.
 Override any `--hold-*` property on `[data-hold]` or an ancestor: `--hold-danger`, `--hold-fill`, `--hold-height`,
-`--hold-radius`, `--hold-ring-size`, `--hold-ring-width`, `--hold-icon-size`, `--hold-reduced-steps`…
+`--hold-radius`, `--hold-ring-width`, `--hold-icon-size`, `--hold-reduced-steps`…
 
 ## What it doesn't do
 

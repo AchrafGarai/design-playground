@@ -1,33 +1,18 @@
-// THE BRAIN. No JSX, no styling, no knowledge of the bar or the ring: presses, keys, time, and the state machine
-// drawn in types.ts. Both bodies (hold-to-confirm.tsx, hold-ring.tsx) spread getButtonProps() on a <button> and let
-// CSS read `data-state`. Built in passes (ROADMAP.md); what each part is for:
+// The behaviour, with no markup or styling: presses, keys, time and the state machine drawn in types.ts. Both
+// bodies spread getButtonProps() on a <button> and let CSS read `data-state`. In short:
 //
-// 1. A REAL PRESS. The button *captures* the pointer on press, so every move and the release come to it wherever the
-//    finger goes: drifting a few px off doesn't lose the hold. Capture alone would remove the escape hatch every
-//    button has ("drag off to back out"), so there's a cancel zone: drift more than `cancelDistance` px outside the
-//    button and the hold cancels (fork 1, B). Primary button only; the first pointer owns the hold.
-//
-// 2. TIME IS SPLIT BETWEEN CSS AND JS (fork 3, A). CSS draws the fill (a transition over --hold-duration, on the
-//    compositor, never a React render per frame); a timer of the same length confirms. Both read the same number:
-//    the hook writes it into the button's style. Releasing early slides the bar back (`cancelling`, fork 7).
-//
-// 3. ASYNC CONFIRM. `confirming` while onConfirm runs (a promise is awaited), then `success` or `error` for
-//    `resultDuration`, then `idle` (fork 6). A rejection is never swallowed: it goes to onError, or to reportError
-//    (the console, error trackers) if there is no onError.
-//
-// 4. THE KEYBOARD PATH (fork 2, C). Holding a key for 1.5s is a timed motor task (WCAG 2.5), so from the keyboard
-//    the first press *arms* ("Press again to delete") and the second confirms. Esc, focus leaving or 3s disarm.
-//    Key presses are told apart from pointer clicks by listening to `click`: Enter, Space and a screen reader's
-//    "activate" all become a click with `detail === 0`; a real mouse/touch click has `detail >= 1` and the hold
-//    already handled it. `input` (also `data-input`) says how the button was last reached, for the label.
-//
-// 5. THE LIVE STATE IS A REF. React state is a *copy* for rendering: it changes on the next render, while a timer or
-//    an event handler may run before that render, holding the values of an older one. So every decision reads
-//    `live.current`, written at the same moment as the state (`go`). That is what makes confirm fire once: a release
-//    landing in the same instant as the timer sees `confirming` and does nothing. (Spec: the drift guard.)
-//
-// 6. THE EDGES (spec §6): the tab hidden mid-hold, `disabled` flipping on, focus leaving, the long-press context menu
-//    on touch, unmounting mid-confirm, `duration={0}` (a plain button: a click or Enter confirms at once).
+// - Pointer: a hold. The button captures the pointer, so drifting a few px off doesn't lose it; drifting more than
+//   `cancelDistance` px outside cancels (the "drag off to back out" every button has). Primary button, first pointer.
+// - Time: CSS draws the fill over --hold-duration (no React render per frame); a timer of the same length confirms.
+//   The hook writes the number into the button's style, so both read one value.
+// - Keyboard: press twice (holding a key for 1.5s is a timed motor task, WCAG 2.5). The first press arms, the second
+//   confirms; Esc, blur or `armDuration` disarm. Keys are told from clicks by `click.detail === 0`.
+// - Confirm: `confirming` while onConfirm runs (a promise is awaited), then `success` or `error` for
+//   `resultDuration`. A rejection goes to onError, or to reportError: never swallowed.
+// - The live state is a ref (`live`), written with the React state (`go`): timers and handlers may run before the
+//   next render, so they read the ref. That's what makes confirm fire once.
+// - Edges: a hidden tab, `disabled` turning on, blur, the touch context menu, unmounting mid-confirm, and
+//   `duration={0}` (a plain button).
 import type * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import { mergeProps } from "~/lib/hooks/merge-props";
@@ -199,8 +184,7 @@ export function useHoldToConfirm({
   };
 
   // Focus left: an armed button's next Enter would land somewhere else, and a hold whose button lost focus (an alert,
-  // a window switch) is no longer the person's intent. Both end.
-  const onBlur = () => cancel();
+  // a window switch) is no longer the person's intent. Both end: `onBlur: cancel` below.
 
   // ---- the edges ----
 
@@ -230,6 +214,8 @@ export function useHoldToConfirm({
     // While the outcome is decided and shown, presses are ignored. aria-disabled (not `disabled`) so the button keeps
     // focus: a keyboard user isn't thrown back to the top of the page mid-delete.
     "aria-disabled": busy || undefined,
+    // While onConfirm runs: the wait before the check is work, not a hang.
+    "aria-busy": state === "confirming" || undefined,
     // The whole visual layer reads these two attributes (see hold-to-confirm.css).
     "data-state": state,
     "data-input": input,
@@ -247,7 +233,7 @@ export function useHoldToConfirm({
     onClick,
     onKeyDown,
     onFocus,
-    onBlur,
+    onBlur: cancel,
   };
 
   return {
