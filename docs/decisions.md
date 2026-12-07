@@ -514,11 +514,24 @@ The spec is `docs/hold-to-confirm.md`; the passes are its `ROADMAP.md`. Forks, a
   shadcn project's variables, as the notification center does. The bar and the ring share one interaction language.
 - **Pills and variants (later):** every hold bar is a pill; `variant="secondary"` (filled, no hairline) for rows of
   quiet buttons, next to `.btn` made secondary with utilities in the demo (the shell's `.btn` is unchanged).
+- **The demo is a real case (later):** a project list built only from design-system primitives (`.card`, `.rows`,
+  `label`, `.btn-secondary`, `.btn-pill`, colour roles), so a change to the playground's design system changes it too.
+- **Deploy, not delete (later):** your call: holding to delete a project felt too risky to showcase. **Options:**
+  send invoices, publish drafts, approve requests, deploy releases. **Picked (you):** deploy releases. Red for a
+  deploy would say "danger", so the component gained `tone="neutral"` (the hold in the text colour; errors stay red).
 - **Raised card (later):** your note: in dark mode the card looked below the stage (`--bg` #18181a under the stage's
   #1c1c1f). Added the `--raised` token (white light, `hsl(240 3% 14%)` dark, under `bg-200` so secondary buttons
   still read on it) and its text pairs to `contrast-pairs.ts`.
 - **Dark hairline (later):** your value: dark `--line` is `rgb(73 73 73 / 40%)` (was `rgb(125 125 125 / 40%)`),
   shell-wide; `--line-strong` unchanged.
+- **A keyboard list (later):** your question: arrows between rows, Enter twice to act. **Picked:** the rings, not the
+  rows, are the roving items (the ring is the only thing a row does; a focusable row would be a stop with nothing to
+  do), with the shared `useRovingFocus`. Focus follows removals (next row, else previous, else the empty state's
+  button), and the keys are shown in the card header, since nobody tries arrows they don't know about.
 - **Simpler cards (later):** your note: no row numbers, dividers edge to edge. The portfolio's `.rows` (a link list:
   inset hairlines, siblings dim on hover) gave way to a new `.card-list` in the design system: full-width hairlines,
   no dimming, the focused row tinted so arrowing shows where you are. Meta lines shortened.
+- **Deploy icon and a style switch (later):** your notes: the up arrow read as "upload", so the deploy icon became a
+  rocket, then (your call: "not the one") a paper plane (Lucide's "send", ISC). A Secondary / Outline chip pair was tried, then removed with the
+  duration chips (your call): under the card only "Make it fail" stays. Row text down to 14 / 12px, like the footer.
+  The demo's holds are back to the component's default, `outline` (your call, after seeing both).
